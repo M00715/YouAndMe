@@ -65,14 +65,7 @@ CREATE TABLE IF NOT EXISTS upload_sessions (
 ) ENGINE=InnoDB COMMENT='分片上传会话表';
 
 -- ============================================================
--- 种子账号（两行，务必替换占位后自行执行）
---
--- password_hash 为 BCrypt 哈希，生成方式二选一：
---   1) 把两个密码发给 AI，由 AI 生成哈希后回填
---   2) 自行用任意 BCrypt 工具生成（强度因子 10）
---
--- 替换 <...> 占位后，取消下面注释执行：
--- INSERT INTO users (username, password_hash, display_name, role) VALUES
--- ('<你的用户名>',  '<BCrypt哈希1>', '<你的显示名>', 'USER'),
--- ('<她的用户名>', '<BCrypt哈希2>', '<她的显示名>', 'USER');
+-- 种子账号：已抽取到 db/seed.sql（账号 lijiarui / liuzixuan），
+-- 首次建表后执行 seed.sql 即可。忘记密码时重新生成哈希并
+-- UPDATE users SET password_hash='<新哈希>' WHERE username='<账号>';
 -- ============================================================
