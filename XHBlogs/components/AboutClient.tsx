@@ -139,17 +139,15 @@ export default function AboutClient({
             </div>
           </div>
 
-          {/* 中：医院监护仪式心电屏（深色屏 + 网格 + 荧光绿波形滚动） */}
-          <span className="relative z-20 select-none flex-1 min-w-0 mx-4 md:mx-10 h-10 md:h-14 rounded-xl md:rounded-2xl overflow-hidden ecg-monitor border border-white/10 shadow-inner">
-            {/* 监护仪网格底纹 */}
-            <div className="absolute inset-0 ecg-grid"></div>
+          {/* 中：心电波形（无背景，粉色荧光滚动） */}
+          <span className="relative z-20 select-none flex-1 min-w-0 mx-4 md:mx-10 h-10 md:h-14 overflow-hidden">
             {/* 心电带：两份相同波形无缝拼接，匀速循环 */}
             <div className="absolute inset-0 w-[200%] flex ecg-scroll">
               {[0, 1].map(i => (
                 <svg key={i} viewBox="0 0 100 40" preserveAspectRatio="none" className="w-1/2 h-full" fill="none">
                   <path
                     d="M0,20 L28,20 L32,20 L36,12 L40,28 L44,4 L48,34 L52,16 L56,20 L64,20 L67,15 L70,20 L100,20"
-                    stroke="#4ade80"
+                    stroke="#ec4899"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -160,18 +158,6 @@ export default function AboutClient({
               ))}
             </div>
             <style dangerouslySetInnerHTML={{ __html: `
-              /* 监护仪屏幕：深色底 + 辉光 */
-              .ecg-monitor {
-                background-color: rgba(3, 12, 20, 0.88);
-                box-shadow: inset 0 0 20px rgba(74, 222, 128, 0.08), 0 4px 14px rgba(0,0,0,0.25);
-              }
-              /* 网格底纹（横向/纵向细线） */
-              .ecg-grid {
-                background-image:
-                  linear-gradient(rgba(74, 222, 128, 0.09) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(74, 222, 128, 0.09) 1px, transparent 1px);
-                background-size: 14px 14px;
-              }
               /* 波形滚动：左 → 右 无缝循环 */
               .ecg-scroll {
                 animation: ecgScroll 3.2s linear infinite;
@@ -180,9 +166,9 @@ export default function AboutClient({
                 from { transform: translateX(-50%); }
                 to   { transform: translateX(0); }
               }
-              /* 荧光描边辉光 */
+              /* 粉色荧光辉光 */
               .ecg-trace {
-                filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.9));
+                filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.9));
               }
             `}} />
           </span>
