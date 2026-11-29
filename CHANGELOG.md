@@ -45,3 +45,25 @@
 | 14:52 | 首页个人名片改双栏对峙布局：左栏「我头像+名字/简介」、右栏「名字/简介+她头像」（无生命线），中间竖分隔线；统计/社交图标行保持通栏不变 | `components/ProfileCard.tsx`、`siteConfig.ts` | 本次提交 | 新增 partnerName(Zhea)/partnerBio 占位配置，她的头像仍为占位图；统计与社交图标仍为原作者数据待替换 |
 | 15:02 | 社交图标信息替换为用户本人：GitHub 链接 https://github.com/M00715，Google 图标指向 gmail（mailto:qq3155058225@gmail.com），邮箱 3155058225@qq.com、QQ 3155058225、微信 wxid_96ae0klc6sbs22（后三者点击复制）；gitee 已删除 | `siteConfig.ts`、`components/ProfileCard.tsx` | 两笔提交 | — |
 | 15:08 | 进入加载动画（SplashScreen）改版：主体改为「我的头像+心电波形+她的头像」三件套（间距 mx-2/md:mx-4 收小），两个头像反向旋转光环；进度条 indigo→粉色；删掉站名大字 | `components/SplashScreen.tsx` | 本次提交 | 每个浏览器会话只播一次（sessionStorage），看效果需新开无痕窗口或清 sessionStorage |
+
+## 项目进度快照（2026-11-29 15:10）
+
+**已完成（前端改造阶段）**
+- M1 导航精简：导航只留「首页/归档/照片墙/音乐/关于」，5 个功能页及数据彻底删除
+- 性能优化：3D 宠物暂停渲染（petSelection.json 开关控制，代码保留）
+- 关于页改版：双头像左右对立布局（space-between），中间粉色心电波形滚动动画（无背景无网格），标题改「关于我和她」，ICP 备案删除
+- 首页改版：个人名片双栏对峙布局（左栏我/右栏她，中间竖分隔线）；banner（文章轮播+照片墙海报）隐藏待启用；播放器与歌词栏上下排列
+- 社交图标：gitee 删除，GitHub(M00715)/Gmail/QQ/微信已替换为用户本人信息
+- 加载动画：改为「双头像+心电波形」三件套，进度条粉色
+- 工程化：next.config.ts 修复 Turbopack 根目录推断；start-website.bat 双击启动脚本；Git 全程留底
+
+**待用户提供的资源**
+- 两张头像照片（我的+她的）→ siteConfig.avatarUrl / partnerAvatarUrl
+- 她的名字/简介 → siteConfig.partnerName / partnerBio
+- 站名、bio、关于页长文、网易云音乐链接、相册照片（见 资源准备清单.md）
+
+**下一步：M2 后端基座（Spring Boot）**
+- couple-server/：Spring Boot 3.3 + Java 17 + Spring Security + JJWT + JPA
+- 免安装版 MySQL 8 放 runtime/，Maven 仓库重定向到项目内 .m2-repo/
+- 功能：users 表、JWT 登录/注册/me 接口、文件上传接口（MultipartFile → 本地磁盘 storage/，元数据入 SQL，文件不入库）、CORS 白名单 localhost:3000
+- 后续 M3：磨砂玻璃登录页（Next.js /login），照片墙接入上传体系验证全链路
