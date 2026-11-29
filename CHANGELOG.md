@@ -34,3 +34,4 @@
 | 14:30 | 关于页改版：单头像改为双头像左右对立布局（中间💖），标题「关于我」→「关于我和她」 | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 新增 partnerAvatarUrl 配置项，目前两张头像同图占位，待用户替换她的照片 |
 | 14:32 | 双头像容器加 justify-between：两头像分列两端、爱心居中 | `components/AboutClient.tsx` | 本次提交 | 不满意去掉 justify-between 即恢复 |
 | 14:33 | 头像中间的 💖 替换为心电图生命线 SVG，粉色描边 + 循环描绘动画 | `components/AboutClient.tsx` | 本次提交 | 动画 2.4s 循环：从左往右描线再擦除；想换回爱心撤销本条即可 |
+| 14:35 | 生命线加长：固定宽度改为 flex-1 自适应拉伸，与两侧头像间隔 80px（电脑端） | `components/AboutClient.tsx` | 本次提交 | 手机端间隔降为 16px，否则 80px×2 + 双头像会超出屏宽溢出 |
