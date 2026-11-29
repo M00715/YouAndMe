@@ -137,26 +137,58 @@ export default function AboutClient({
           </div>
           <span className="relative z-20 select-none flex-1 min-w-0 mx-4 md:mx-[80px]">
             <svg viewBox="0 0 100 40" className="w-full h-auto overflow-visible" fill="none">
+              {/* 底层：贯穿的默认直线 */}
               <path
-                d="M0,20 L18,20 L22,20 L26,13 L30,27 L34,3 L38,33 L42,18 L46,20 L50,20 L53,16 L56,20 L100,20"
+                d="M0,20 L100,20"
+                stroke="#ec4899"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                className="ecg-base"
+              />
+              {/* 中段：随机心跳抖动 */}
+              <path
+                d="M36,20 L40,20 L43,12 L46,28 L49,4 L52,32 L55,16 L58,20 L64,20"
                 stroke="#ec4899"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 pathLength="100"
-                className="ecg-line"
+                className="ecg-jitter"
               />
             </svg>
             <style dangerouslySetInnerHTML={{ __html: `
-              .ecg-line {
-                stroke-dasharray: 100;
-                animation: ecgDraw 2.4s linear infinite;
+              .ecg-base {
                 filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.8));
               }
-              @keyframes ecgDraw {
-                0%   { stroke-dashoffset: 100; }
-                55%  { stroke-dashoffset: 0; }
-                100% { stroke-dashoffset: -100; }
+              .ecg-jitter {
+                stroke-dasharray: 100;
+                stroke-dashoffset: 100;
+                filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.8));
+                animation: ecgJitter 6s linear infinite;
+              }
+              /* 不规则时间点闪烁，模拟随机心跳抖动 */
+              @keyframes ecgJitter {
+                0%      { stroke-dashoffset: 100; }
+                2%      { stroke-dashoffset: 0; }
+                8%      { stroke-dashoffset: 0; }
+                10%     { stroke-dashoffset: -100; }
+                10.01%  { stroke-dashoffset: 100; }
+                30%     { stroke-dashoffset: 100; }
+                32%     { stroke-dashoffset: 0; }
+                38%     { stroke-dashoffset: 0; }
+                40%     { stroke-dashoffset: -100; }
+                40.01%  { stroke-dashoffset: 100; }
+                63%     { stroke-dashoffset: 100; }
+                65%     { stroke-dashoffset: 0; }
+                71%     { stroke-dashoffset: 0; }
+                73%     { stroke-dashoffset: -100; }
+                73.01%  { stroke-dashoffset: 100; }
+                88%     { stroke-dashoffset: 100; }
+                90%     { stroke-dashoffset: 0; }
+                95%     { stroke-dashoffset: 0; }
+                97%     { stroke-dashoffset: -100; }
+                97.01%  { stroke-dashoffset: 100; }
+                100%    { stroke-dashoffset: 100; }
               }
             `}} />
           </span>
