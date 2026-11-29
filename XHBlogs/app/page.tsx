@@ -80,12 +80,12 @@ export default function Home() {
                   <ProfileCard postCount={allPosts.length} photoCount={realPhotoCount}/>
               </div>
 
-              {/* 第二行：播放器(左2/3) + 歌词栏(右1/3) 左右排列，歌词栏高度与播放器一致 */}
+              {/* 第二行：播放器(左5列) + 歌词栏(右7列) 左右排列，歌词栏高度与播放器一致 */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
-                <div className="col-span-1 lg:col-span-8 flex flex-col">
+                <div className="col-span-1 lg:col-span-5 flex flex-col">
                     <CloudPlayer/>
                 </div>
-                <div className="col-span-1 lg:col-span-4 flex flex-col">
+                <div className="col-span-1 lg:col-span-7 flex flex-col">
                     <LyricBar/>
                 </div>
               </div>
