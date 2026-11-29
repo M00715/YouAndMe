@@ -29,3 +29,4 @@
 | 14:13 | 删除页脚原作者 ICP 备案（siteConfig.icpConfig 整项删除） | `siteConfig.ts` | 本次提交 | 组件侧 `icpConfig &&` 守卫未动，将来自己备案加回配置即自动显示 |
 | 14:17 | 首页布局改版：个人名片改为通栏，CloudPlayer 与 LyricBar 改为左右排列（播放器5列/歌词7列） | `app/page.tsx` | 本次提交 | 手机端仍为上下堆叠（grid-cols-1） |
 | 14:20 | 首页第二行比例调整：播放器 8/12、歌词栏 4/12；LyricBar 高度 h-20 改为 h-full（min-h-20 兜底），与播放器等高 | `app/page.tsx`、`components/LyricBar.tsx` | 本次提交 | grid 默认 stretch，两列自动等高 |
+| 14:21 | 首页第二行宽度改回 5:7（用户要求），歌词栏等高（h-full）保留 | `app/page.tsx` | 本次提交 | — |
