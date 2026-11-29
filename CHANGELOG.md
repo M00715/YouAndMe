@@ -67,3 +67,4 @@
 - 免安装版 MySQL 8 放 runtime/，Maven 仓库重定向到项目内 .m2-repo/
 - 功能：users 表、JWT 登录/注册/me 接口、文件上传接口（MultipartFile → 本地磁盘 storage/，元数据入 SQL，文件不入库）、CORS 白名单 localhost:3000
 - 后续 M3：磨砂玻璃登录页（Next.js /login），照片墙接入上传体系验证全链路
+| 20:50 | M2 后端基座完成（用户确认目录结构后搭建）：couple-server/ 全套代码——pom(SpringBoot3.3.5/JWT0.12/阿里云镜像)、双Token认证（accessToken 7天+refreshToken 1个月落库轮换/吊销）、分片上传全家桶（init秒传断点续传/chunk/complete合并+MD5校验/定时清理）、/files/{md5} 支持 Range、PathSafety 防目录穿越、CORS 白名单；db/init.sql 建 4 张表（users/refresh_tokens/photos/upload_sessions）；注册接口按用户要求不开放，账号由 init.sql 种子写入 | `couple-server/` 全部 | 本次提交 | `mvn compile` 一次通过；MySQL 由用户自建，连接参数走环境变量 DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD/JWT_SECRET/STORAGE_DIR；Maven 仓库隔离在 .m2-repo/ |
