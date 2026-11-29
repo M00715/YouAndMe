@@ -42,6 +42,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers("/files/**").permitAll()
+                        // Spring Boot 的错误处理转发到 /error，必须放行，
+                        // 否则原始错误状态码(400/404/405)会被包装成 401
+                        .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
                     response.setStatus(401);
