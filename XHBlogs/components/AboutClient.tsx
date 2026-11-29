@@ -10,7 +10,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 type ActivityRecord = {
   id: string;
-  type: '文章' | '杂谈' | '说说';
+  type: '文章';
   title: string;
   date: string;
   url: string;
@@ -117,8 +117,6 @@ export default function AboutClient({
   const getTypeColor = (type: string) => {
     switch(type) {
       case '文章': return 'text-indigo-600 dark:text-indigo-400';
-      case '杂谈': return 'text-purple-600 dark:text-purple-400';
-      case '说说': return 'text-pink-600 dark:text-pink-400';
       default: return 'text-slate-500 dark:text-slate-400';
     }
   };
@@ -296,15 +294,12 @@ export default function AboutClient({
 
               <div className="relative pl-6 md:pl-8 border-l-2 border-indigo-500/20 dark:border-indigo-400/20 space-y-6 md:space-y-8">
                 {activities.map((act, index) => {
-                  const isMoment = act.type === '说说';
-                  const targetUrl = isMoment ? '/moments' : act.url;
-
                   return (
                     <div key={index} className="relative group">
                       <div className="absolute -left-[31px] md:-left-[39px] top-1/2 -translate-y-1/2 w-3 h-3 md:w-4 md:h-4 bg-white dark:bg-slate-800 border-2 border-indigo-500 rounded-full group-hover:scale-125 transition-transform duration-300 z-10"></div>
 
                       <Link
-                        href={targetUrl}
+                        href={act.url}
                         className="flex flex-col md:flex-row md:items-center gap-3 bg-white/60 dark:bg-slate-800/60 backdrop-blur-md p-4 rounded-2xl border border-white/50 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group-hover:-translate-y-1 cursor-pointer block relative overflow-hidden"
                       >
                         <div className="flex items-center gap-3 w-full md:w-auto">

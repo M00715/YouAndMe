@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+
+  // 🚨 修复：上层目录（YouandMe）有 .git，Turbopack 会误判工作区根目录，
+  // 导致 tailwindcss 等依赖解析失败。这里强制指定项目根为当前目录。
+  turbopack: {
+    root: __dirname,
+  },
+  outputFileTracingRoot: __dirname,
 };
 
 export default nextConfig;
