@@ -130,14 +130,21 @@ export default function AboutClient({
       </div>
 
       <div className="px-5 sm:px-8 md:px-16 pb-10 md:pb-16 relative">
-        <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden -mt-12 md:-mt-16 relative z-20 bg-white">
-          <img src={siteConfig.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
+        {/* 双头像左右对立布局：左（我）右（她），中间爱心 */}
+        <div className="flex items-center -mt-12 md:-mt-16 relative z-20">
+          <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
+            <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
+          </div>
+          <span className="mx-2 md:mx-3 text-2xl md:text-4xl drop-shadow-md select-none animate-pulse">💖</span>
+          <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
+            <img src={siteConfig.partnerAvatarUrl} alt="partner avatar" className="w-full h-full object-cover" />
+          </div>
         </div>
 
         {/* 🌟 核心修复区：手机端排版优雅适配 */}
         <div className="mt-4 md:mt-6 mb-6 md:mb-8 relative flex flex-col md:flex-row md:items-end justify-between gap-5 md:gap-4">
           <div className="text-center md:text-left">
-            <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-1 md:mb-3 transition-colors duration-700">关于我</h1>
+            <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-1 md:mb-3 transition-colors duration-700">关于我和她</h1>
             <p className="text-sm md:text-lg text-indigo-600 dark:text-indigo-400 font-bold tracking-widest uppercase transition-colors duration-700">Hello World, I'm {siteConfig.authorName}</p>
           </div>
 

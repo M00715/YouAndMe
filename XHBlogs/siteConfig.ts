@@ -17,6 +17,9 @@ export const siteConfig = {
   // 2. 头像设置 (支持网络链接，或将图片放入 public 文件夹后使用 "/me.jpg")
   avatarUrl: "https://bu.dusays.com/2026/03/24/69c1e38ac1846.jpg",
 
+  // 2.1 「她」的头像（关于页双头像布局用；换成自己的图片路径或链接即可）
+  partnerAvatarUrl: "https://bu.dusays.com/2026/03/24/69c1e38ac1846.jpg",
+
   // 3. 网站背景设置 (二选一)
   // 如果想用纯图片背景，请在下面 bgImage 写路径，并将 useGradient 设为 false
   useGradient: false,
