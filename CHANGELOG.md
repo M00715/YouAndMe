@@ -40,3 +40,4 @@
 | 14:40 | 生命线动画重构：由"静态直线+中段描线闪烁"改为"整条线带匀速平移"——直线始终可见，抖动波形随带子经过中间（左→右循环，4s，两端渐隐） | `components/AboutClient.tsx` | 本次提交 | 两份相同 SVG 无缝拼接 translateX(-50%→0)；方向反了改 keyframes 两个值互换即可 |
 | 14:43 | 按用户截图重做双头像区：中间改为红色爱心（心跳双跳动画）+ 12 道蓝色放射光线（同步呼吸），生命线方案弃用；头像下方新增名字（siteConfig.myName/partnerName，默认 AMGY/Zhea） | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 名字和头像都待用户换成真实资源 |
 | 14:44 | 去掉双头像下方名字（用户要求），myName/partnerName 配置一并移除 | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 心跳爱心+放射光线保留不变 |
+| 14:47 | 心跳爱心方案替换为医院监护仪式心电屏：深色圆角屏幕（rgba(3,12,20,.88)）+ 荧光绿网格底纹 + 绿色心电波形匀速滚动（3.2s 循环，左→右）+ 辉光 | `components/AboutClient.tsx` | 本次提交 | 波形颜色/速度/方向均可调；两端头像仍为占位图 |
