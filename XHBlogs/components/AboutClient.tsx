@@ -137,7 +137,6 @@ export default function AboutClient({
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white">
               <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
             </div>
-            <p className="mt-2 md:mt-3 font-serif font-bold text-base md:text-xl text-slate-700 dark:text-white tracking-wide">{siteConfig.myName}</p>
           </div>
 
           {/* 中：心跳红心 + 蓝色放射光线 */}
@@ -188,7 +187,6 @@ export default function AboutClient({
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white">
               <img src={siteConfig.partnerAvatarUrl} alt="partner avatar" className="w-full h-full object-cover" />
             </div>
-            <p className="mt-2 md:mt-3 font-serif font-bold text-base md:text-xl text-slate-700 dark:text-white tracking-wide">{siteConfig.partnerName}</p>
           </div>
         </div>
 
