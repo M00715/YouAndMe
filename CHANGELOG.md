@@ -35,3 +35,4 @@
 | 14:32 | 双头像容器加 justify-between：两头像分列两端、爱心居中 | `components/AboutClient.tsx` | 本次提交 | 不满意去掉 justify-between 即恢复 |
 | 14:33 | 头像中间的 💖 替换为心电图生命线 SVG，粉色描边 + 循环描绘动画 | `components/AboutClient.tsx` | 本次提交 | 动画 2.4s 循环：从左往右描线再擦除；想换回爱心撤销本条即可 |
 | 14:35 | 生命线加长：固定宽度改为 flex-1 自适应拉伸，与两侧头像间隔 80px（电脑端） | `components/AboutClient.tsx` | 本次提交 | 手机端间隔降为 16px，否则 80px×2 + 双头像会超出屏宽溢出 |
+| 14:36 | 生命线改细：strokeWidth 2.5 → 1.5 | `components/AboutClient.tsx` | 本次提交 | — |
