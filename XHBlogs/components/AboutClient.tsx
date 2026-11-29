@@ -140,7 +140,7 @@ export default function AboutClient({
               <path
                 d="M0,20 L18,20 L22,20 L26,13 L30,27 L34,3 L38,33 L42,18 L46,20 L50,20 L53,16 L56,20 L100,20"
                 stroke="#ec4899"
-                strokeWidth="2.5"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 pathLength="100"
