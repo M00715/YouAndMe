@@ -139,45 +139,50 @@ export default function AboutClient({
             </div>
           </div>
 
-          {/* 中：心跳红心 + 蓝色放射光线 */}
-          <span className="relative z-20 select-none flex items-center justify-center w-20 md:w-28 shrink-0">
-            {/* 放射光线 */}
-            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full heart-rays" fill="none">
-              {Array.from({ length: 12 }).map((_, i) => (
-                <line key={i} x1="50" y1="6" x2="50" y2="16" stroke="#7dd3fc" strokeWidth="4" strokeLinecap="round" transform={`rotate(${i * 30} 50 50)`} />
+          {/* 中：医院监护仪式心电屏（深色屏 + 网格 + 荧光绿波形滚动） */}
+          <span className="relative z-20 select-none flex-1 min-w-0 mx-4 md:mx-10 h-10 md:h-14 rounded-xl md:rounded-2xl overflow-hidden ecg-monitor border border-white/10 shadow-inner">
+            {/* 监护仪网格底纹 */}
+            <div className="absolute inset-0 ecg-grid"></div>
+            {/* 心电带：两份相同波形无缝拼接，匀速循环 */}
+            <div className="absolute inset-0 w-[200%] flex ecg-scroll">
+              {[0, 1].map(i => (
+                <svg key={i} viewBox="0 0 100 40" preserveAspectRatio="none" className="w-1/2 h-full" fill="none">
+                  <path
+                    d="M0,20 L28,20 L32,20 L36,12 L40,28 L44,4 L48,34 L52,16 L56,20 L64,20 L67,15 L70,20 L100,20"
+                    stroke="#4ade80"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                    className="ecg-trace"
+                  />
+                </svg>
               ))}
-            </svg>
-            {/* 心脏 */}
-            <svg viewBox="0 0 100 100" className="relative w-10 md:w-14 heart-beat">
-              <path
-                d="M50,86 C27,67 9,50 9,32 C9,18 19,9 31,9 C39,9 46,14 50,22 C54,14 61,9 69,9 C81,9 91,18 91,32 C91,50 73,67 50,86 Z"
-                fill="#f43f5e"
-              />
-              <path d="M32,22 C27,22 22,26 22,32" stroke="#fecdd3" strokeWidth="4" strokeLinecap="round" fill="none" />
-            </svg>
+            </div>
             <style dangerouslySetInnerHTML={{ __html: `
-              /* 心跳：双跳节奏（lub-dub） */
-              .heart-beat {
-                animation: heartBeat 1.5s ease-in-out infinite;
-                transform-origin: center;
-                filter: drop-shadow(0 2px 6px rgba(244, 63, 94, 0.45));
+              /* 监护仪屏幕：深色底 + 辉光 */
+              .ecg-monitor {
+                background-color: rgba(3, 12, 20, 0.88);
+                box-shadow: inset 0 0 20px rgba(74, 222, 128, 0.08), 0 4px 14px rgba(0,0,0,0.25);
               }
-              @keyframes heartBeat {
-                0%, 100% { transform: scale(1); }
-                14%      { transform: scale(1.25); }
-                28%      { transform: scale(1); }
-                42%      { transform: scale(1.15); }
-                56%      { transform: scale(1); }
+              /* 网格底纹（横向/纵向细线） */
+              .ecg-grid {
+                background-image:
+                  linear-gradient(rgba(74, 222, 128, 0.09) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(74, 222, 128, 0.09) 1px, transparent 1px);
+                background-size: 14px 14px;
               }
-              /* 放射光线随心跳呼吸 */
-              .heart-rays {
-                animation: raysPulse 1.5s ease-in-out infinite;
-                transform-origin: center;
+              /* 波形滚动：左 → 右 无缝循环 */
+              .ecg-scroll {
+                animation: ecgScroll 3.2s linear infinite;
               }
-              @keyframes raysPulse {
-                0%, 100% { opacity: 0.45; transform: scale(0.94); }
-                14%      { opacity: 1; transform: scale(1.05); }
-                28%      { opacity: 0.45; transform: scale(0.94); }
+              @keyframes ecgScroll {
+                from { transform: translateX(-50%); }
+                to   { transform: translateX(0); }
+              }
+              /* 荧光描边辉光 */
+              .ecg-trace {
+                filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.9));
               }
             `}} />
           </span>
