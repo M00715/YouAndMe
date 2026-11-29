@@ -130,45 +130,65 @@ export default function AboutClient({
       </div>
 
       <div className="px-5 sm:px-8 md:px-16 pb-10 md:pb-16 relative">
-        {/* 双头像左右对立布局：左（我）右（她），中间爱心 */}
+        {/* 双头像布局：左（我）右（她），中间心跳爱心 */}
         <div className="flex items-center justify-between -mt-12 md:-mt-16 relative z-20">
-          <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
-            <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
-          </div>
-          <span className="relative z-20 select-none flex-1 min-w-0 mx-4 md:mx-[80px] flex items-center overflow-hidden"
-                style={{ maskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)' }}>
-            {/* 心电带：两份相同「直线+波形」无缝拼接，整体匀速平移形成循环 */}
-            <div className="w-[200%] flex ecg-scroll">
-              {[0, 1].map(i => (
-                <svg key={i} viewBox="0 0 100 40" preserveAspectRatio="none" className="w-1/2 h-6 md:h-8" fill="none">
-                  {/* 默认贯穿直线 */}
-                  <path d="M0,20 L100,20" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                  {/* 中段随机抖动波形 */}
-                  <path
-                    d="M36,20 L40,20 L43,12 L46,28 L49,4 L52,32 L55,16 L58,20 L64,20"
-                    stroke="#ec4899"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
-              ))}
+          {/* 左：我 */}
+          <div className="flex flex-col items-center shrink-0">
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white">
+              <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
             </div>
+            <p className="mt-2 md:mt-3 font-serif font-bold text-base md:text-xl text-slate-700 dark:text-white tracking-wide">{siteConfig.myName}</p>
+          </div>
+
+          {/* 中：心跳红心 + 蓝色放射光线 */}
+          <span className="relative z-20 select-none flex items-center justify-center w-20 md:w-28 shrink-0">
+            {/* 放射光线 */}
+            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full heart-rays" fill="none">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <line key={i} x1="50" y1="6" x2="50" y2="16" stroke="#7dd3fc" strokeWidth="4" strokeLinecap="round" transform={`rotate(${i * 30} 50 50)`} />
+              ))}
+            </svg>
+            {/* 心脏 */}
+            <svg viewBox="0 0 100 100" className="relative w-10 md:w-14 heart-beat">
+              <path
+                d="M50,86 C27,67 9,50 9,32 C9,18 19,9 31,9 C39,9 46,14 50,22 C54,14 61,9 69,9 C81,9 91,18 91,32 C91,50 73,67 50,86 Z"
+                fill="#f43f5e"
+              />
+              <path d="M32,22 C27,22 22,26 22,32" stroke="#fecdd3" strokeWidth="4" strokeLinecap="round" fill="none" />
+            </svg>
             <style dangerouslySetInnerHTML={{ __html: `
-              .ecg-scroll {
-                animation: ecgScroll 4s linear infinite;
-                filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.8));
+              /* 心跳：双跳节奏（lub-dub） */
+              .heart-beat {
+                animation: heartBeat 1.5s ease-in-out infinite;
+                transform-origin: center;
+                filter: drop-shadow(0 2px 6px rgba(244, 63, 94, 0.45));
               }
-              /* 从左往右平移：-50% → 0 无缝循环 */
-              @keyframes ecgScroll {
-                from { transform: translateX(-50%); }
-                to   { transform: translateX(0); }
+              @keyframes heartBeat {
+                0%, 100% { transform: scale(1); }
+                14%      { transform: scale(1.25); }
+                28%      { transform: scale(1); }
+                42%      { transform: scale(1.15); }
+                56%      { transform: scale(1); }
+              }
+              /* 放射光线随心跳呼吸 */
+              .heart-rays {
+                animation: raysPulse 1.5s ease-in-out infinite;
+                transform-origin: center;
+              }
+              @keyframes raysPulse {
+                0%, 100% { opacity: 0.45; transform: scale(0.94); }
+                14%      { opacity: 1; transform: scale(1.05); }
+                28%      { opacity: 0.45; transform: scale(0.94); }
               }
             `}} />
           </span>
-          <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
-            <img src={siteConfig.partnerAvatarUrl} alt="partner avatar" className="w-full h-full object-cover" />
+
+          {/* 右：她 */}
+          <div className="flex flex-col items-center shrink-0">
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white">
+              <img src={siteConfig.partnerAvatarUrl} alt="partner avatar" className="w-full h-full object-cover" />
+            </div>
+            <p className="mt-2 md:mt-3 font-serif font-bold text-base md:text-xl text-slate-700 dark:text-white tracking-wide">{siteConfig.partnerName}</p>
           </div>
         </div>
 
