@@ -31,3 +31,4 @@
 | 14:20 | 首页第二行比例调整：播放器 8/12、歌词栏 4/12；LyricBar 高度 h-20 改为 h-full（min-h-20 兜底），与播放器等高 | `app/page.tsx`、`components/LyricBar.tsx` | 本次提交 | grid 默认 stretch，两列自动等高 |
 | 14:21 | 首页第二行宽度改回 5:7（用户要求），歌词栏等高（h-full）保留 | `app/page.tsx` | 本次提交 | — |
 | 14:24 | 播放器与歌词栏改回上下排列（各自通栏），歌词栏高度恢复 h-20 | `app/page.tsx`、`components/LyricBar.tsx` | 本次提交 | — |
+| 14:30 | 关于页改版：单头像改为双头像左右对立布局（中间💖），标题「关于我」→「关于我和她」 | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 新增 partnerAvatarUrl 配置项，目前两张头像同图占位，待用户替换她的照片 |
