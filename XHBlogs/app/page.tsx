@@ -89,7 +89,9 @@ export default function Home() {
               {/* 歌词栏 */}
               <div className="w-full mt-[-10px]"><LyricBar/></div>
 
-              {/* 第二行：文章轮播 + 照片墙 + 说说 + 主题切换 */}
+              {/* 第二行：文章轮播 + 照片墙海报 —— 2026-11-29 用户要求首页隐藏（代码保留），
+                  想恢复显示：把下面的 false 改回 true 即可 */}
+              {false && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
 
                 {/* 左侧：文章轮播 (电脑端占4列，手机端排最上面) */}
@@ -112,6 +114,7 @@ export default function Home() {
 
                 </div>
               </div>
+              )}
 
               {/* 底部数据面板 */}
               <div className="w-full mt-4"><SiteDashboard/></div>
