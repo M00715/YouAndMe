@@ -38,3 +38,4 @@
 | 14:36 | 生命线改细：strokeWidth 2.5 → 1.5 | `components/AboutClient.tsx` | 本次提交 | — |
 | 14:38 | 生命线改版：取消从左往右描绘动画，改为默认贯穿直线 + 中段心跳波形在不规则时间点快速闪现/擦除（6s 循环 4 次随机时刻抖动） | `components/AboutClient.tsx` | 本次提交 | 抖动时刻写在 keyframes 里（2%/32%/65%/90% 附近），想要更"随机"可加更多时间点 |
 | 14:40 | 生命线动画重构：由"静态直线+中段描线闪烁"改为"整条线带匀速平移"——直线始终可见，抖动波形随带子经过中间（左→右循环，4s，两端渐隐） | `components/AboutClient.tsx` | 本次提交 | 两份相同 SVG 无缝拼接 translateX(-50%→0)；方向反了改 keyframes 两个值互换即可 |
+| 14:43 | 按用户截图重做双头像区：中间改为红色爱心（心跳双跳动画）+ 12 道蓝色放射光线（同步呼吸），生命线方案弃用；头像下方新增名字（siteConfig.myName/partnerName，默认 AMGY/Zhea） | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 名字和头像都待用户换成真实资源 |
