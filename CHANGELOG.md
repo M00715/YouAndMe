@@ -32,3 +32,4 @@
 | 14:21 | 首页第二行宽度改回 5:7（用户要求），歌词栏等高（h-full）保留 | `app/page.tsx` | 本次提交 | — |
 | 14:24 | 播放器与歌词栏改回上下排列（各自通栏），歌词栏高度恢复 h-20 | `app/page.tsx`、`components/LyricBar.tsx` | 本次提交 | — |
 | 14:30 | 关于页改版：单头像改为双头像左右对立布局（中间💖），标题「关于我」→「关于我和她」 | `components/AboutClient.tsx`、`siteConfig.ts` | 本次提交 | 新增 partnerAvatarUrl 配置项，目前两张头像同图占位，待用户替换她的照片 |
+| 14:32 | 双头像容器加 justify-between：两头像分列两端、爱心居中 | `components/AboutClient.tsx` | 本次提交 | 不满意去掉 justify-between 即恢复 |
