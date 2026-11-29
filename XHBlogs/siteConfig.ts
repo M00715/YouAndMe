@@ -7,6 +7,10 @@ export const siteConfig = {
   authorName: "XingHuiSama",
   bio: "在代码、学术与分子动力学模拟间穿梭的普通人。近期正埋头于 GROMACS 模拟研究与神经网络计算。",
 
+  // 「她」的名片信息（首页双栏名片右栏用；占位待替换）
+  partnerName: "Zhea",
+  partnerBio: "这里是她的简介，等资源到位后替换。",
+
   navTitle: "XingHuiSama",
 
   // 👇 【新增】导航栏中间的那个后缀/分隔符（默认是 の）
