@@ -26,3 +26,4 @@
 | 13:52 | 资源替换分析，生成《资源准备清单.md》 | `资源准备清单.md` | （本次提交） | 发现全站图片依赖作者图床 bu.dusays.com，必须本地化；视频无需准备 |
 | 14:09 | 主题切换器改版：新增迷你圆钮（40px，日夜动画保留）放入 PC 导航栏站名左侧；首页 ThemeToggleBlock 大卡片撤下 | `components/ThemeToggleBlock.tsx`、`components/Navbar.tsx`、`app/page.tsx` | 本次提交 | 大卡片组件代码保留未删，首页暂不再使用；手机端导航未加（触发球菜单里本无主题切换） |
 | 14:12 | 首页隐藏第二行 banner（文章轮播+照片墙海报），`false &&` 包裹代码保留 | `app/page.tsx` | 本次提交 | 恢复显示=把 false 改回 true；top5Posts/latestAlbum 变量保留未删 |
+| 14:13 | 删除页脚原作者 ICP 备案（siteConfig.icpConfig 整项删除） | `siteConfig.ts` | 本次提交 | 组件侧 `icpConfig &&` 守卫未动，将来自己备案加回配置即自动显示 |
