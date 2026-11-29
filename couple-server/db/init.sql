@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS refresh_tokens (
   id         BIGINT      NOT NULL AUTO_INCREMENT,
   user_id    BIGINT      NOT NULL,
-  token_hash CHAR(64)    NOT NULL COMMENT 'SHA-256(refreshToken)',
+  token_hash VARCHAR(64) NOT NULL COMMENT 'SHA-256(refreshToken)',
   expires_at DATETIME    NOT NULL,
   revoked    TINYINT(1)  NOT NULL DEFAULT 0,
   created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 CREATE TABLE IF NOT EXISTS photos (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   owner_id      BIGINT       NOT NULL,
-  md5           CHAR(32)     NOT NULL,
+  md5           VARCHAR(32)  NOT NULL,
   storage_path  VARCHAR(255) NOT NULL COMMENT '相对 storage/ 根目录的路径',
   original_name VARCHAR(255) NULL,
   mime_type     VARCHAR(100) NULL,
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS photos (
 CREATE TABLE IF NOT EXISTS upload_sessions (
   id              VARCHAR(36)  NOT NULL COMMENT 'UUID',
   user_id         BIGINT       NOT NULL,
-  md5             CHAR(32)     NOT NULL,
+  md5             VARCHAR(32)  NOT NULL,
   original_name   VARCHAR(255) NULL,
   total_size      BIGINT       NOT NULL DEFAULT 0,
   total_chunks    INT          NOT NULL DEFAULT 0,
