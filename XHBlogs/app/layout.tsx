@@ -130,11 +130,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             `}} />
           </MusicProvider>
 
-          {petSelection.activePet === 'big-fish' ? <BigFishPet preferences={petSelection} /> : (
+          {/* 宠物展示开关：activePet 设为 "none" 即暂停渲染（代码保留，改回 coal/big-fish 即恢复） */}
+          {petSelection.activePet !== 'none' && (petSelection.activePet === 'big-fish' ? <BigFishPet preferences={petSelection} /> : (
             <div data-site-pet="coal" className="hidden md:block">
               <CyberCat />
             </div>
-          )}
+          ))}
 
         </ThemeProvider>
       </body>
