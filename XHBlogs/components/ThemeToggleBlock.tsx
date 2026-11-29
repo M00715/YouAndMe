@@ -37,3 +37,28 @@ export default function ThemeToggleBlock() {
     </div>
   );
 }
+
+// 🌟 迷你版：只保留日夜圆球动画，用于导航栏（2026-11-29 情侣站改造）
+export function ThemeToggleCompact() {
+  const { isDark, toggleTheme } = useTheme();
+
+  return (
+    <button
+      onClick={toggleTheme}
+      aria-label="切换主题"
+      title={isDark ? '切换到日间模式' : '切换到夜间模式'}
+      className={`relative w-10 h-10 rounded-full overflow-hidden shadow-inner flex-shrink-0 border transition-all duration-500 hover:scale-110 active:scale-95 cursor-pointer
+        ${isDark ? 'border-slate-600/50' : 'border-white/60'}
+      `}
+    >
+      <div className={`absolute inset-0 transition-transform duration-700 ${isDark ? '-translate-y-full' : 'translate-y-0'} bg-gradient-to-tr from-sky-300 to-yellow-200`}></div>
+      <div className={`absolute inset-0 transition-transform duration-700 ${isDark ? 'translate-y-0' : 'translate-y-full'} bg-gradient-to-tr from-indigo-900 to-slate-800`}></div>
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${isDark ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'} text-lg drop-shadow-md`}>
+        🌸
+      </div>
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${isDark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'} text-lg drop-shadow-md`}>
+        ✨
+      </div>
+    </button>
+  );
+}
