@@ -1,0 +1,25 @@
+# 修改日志（CHANGELOG）
+
+> 约定：**每执行一次项目操作，必须在本文末尾追加一条记录**，便于回溯。格式：日期 | 操作 | 涉及文件 | Git 提交号 | 备注。
+> Git 提交与日志同步：提交号以 `git log --oneline` 为准。
+
+---
+
+## 2026-11-29
+
+| 时间 | 操作 | 涉及文件 | 提交号 | 备注 |
+|------|------|---------|--------|------|
+| 上午 | 项目复制至 `YouandMe/`，原下载（`XinghuisamaBlogs/`）保留作备份 | 全部 | — | 排除 node_modules，另装依赖 |
+| 上午 | Git 初始化 + 原始版本留底 | 全部 | `32070a8` | 仓库级身份 Li / li@local.dev |
+| 上午 | M1 导航精简：导航只留「首页/归档/照片墙/音乐/关于」 | `Navbar.tsx`、`app/page.tsx`、`ProfileCard.tsx`、`AboutClient.tsx`、`about/page.tsx` | `2c93bb4` | 删除 projects/tree/moments/chatter/friends 路由+组件+数据（用户确认彻底删，-3921 行）；首页删说说轮播与每日选刊，ThemeToggleBlock 补位 |
+| 上午 | 修复 Turbopack 工作区根误判（tailwindcss 解析失败） | `XHBlogs/next.config.ts`、`my-blog-manager/next.config.ts` | （含于 `2c93bb4`） | 根因：YouandMe 根目录 `.git` 触发误判；加 `turbopack.root: __dirname`。另：脏 `.next` 缓存会致请求挂起，需删缓存 |
+| 上午 | 新建独立启动脚本 | `start-website.bat` | `e88d35e` | 双击启动，脱离对话会话运行 |
+| 13:35 | 暂停 3D 宠物渲染（性能优化，代码保留） | `app/layout.tsx`、`data/petSelection.json` | `6fb42f0` | `activePet` 置 `"none"`；恢复改回 `coal`/`big-fish` 即可 |
+| 13:49 | 创建本修改日志 | `CHANGELOG.md` | （本次） | 约定：每次操作必记录 |
+
+## 待办里程碑（计划见 ../情侣网站改造计划.md）
+
+- [ ] M2：Spring Boot 3 基座 + JWT 登录（`couple-server/`，本地资源存储方案融合其中）
+- [ ] M3：磨砂玻璃登录页 + 前端对接
+- [ ] M4+：恋爱计时 → 情侣日记 → 心愿单（逐个加）
+- [ ] 性能后续：弹幕/粒子/背景轮播/音乐轮询按需加开关（用户确认后再动）
