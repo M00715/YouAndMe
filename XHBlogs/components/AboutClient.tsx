@@ -135,7 +135,31 @@ export default function AboutClient({
           <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
             <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
           </div>
-          <span className="mx-2 md:mx-3 text-2xl md:text-4xl drop-shadow-md select-none animate-pulse">💖</span>
+          <span className="mx-2 md:mx-3 relative z-20 select-none w-16 md:w-24 shrink-0">
+            <svg viewBox="0 0 100 40" className="w-full h-auto overflow-visible" fill="none">
+              <path
+                d="M0,20 L18,20 L22,20 L26,13 L30,27 L34,3 L38,33 L42,18 L46,20 L50,20 L53,16 L56,20 L100,20"
+                stroke="#ec4899"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="100"
+                className="ecg-line"
+              />
+            </svg>
+            <style dangerouslySetInnerHTML={{ __html: `
+              .ecg-line {
+                stroke-dasharray: 100;
+                animation: ecgDraw 2.4s linear infinite;
+                filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.8));
+              }
+              @keyframes ecgDraw {
+                0%   { stroke-dashoffset: 100; }
+                55%  { stroke-dashoffset: 0; }
+                100% { stroke-dashoffset: -100; }
+              }
+            `}} />
+          </span>
           <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
             <img src={siteConfig.partnerAvatarUrl} alt="partner avatar" className="w-full h-full object-cover" />
           </div>
