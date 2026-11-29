@@ -131,7 +131,7 @@ export default function AboutClient({
 
       <div className="px-5 sm:px-8 md:px-16 pb-10 md:pb-16 relative">
         {/* 双头像左右对立布局：左（我）右（她），中间爱心 */}
-        <div className="flex items-center -mt-12 md:-mt-16 relative z-20">
+        <div className="flex items-center justify-between -mt-12 md:-mt-16 relative z-20">
           <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden bg-white shrink-0">
             <img src={siteConfig.avatarUrl} alt="my avatar" className="w-full h-full object-cover" />
           </div>
