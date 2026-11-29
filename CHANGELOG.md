@@ -43,3 +43,4 @@
 | 14:47 | 心跳爱心方案替换为医院监护仪式心电屏：深色圆角屏幕（rgba(3,12,20,.88)）+ 荧光绿网格底纹 + 绿色心电波形匀速滚动（3.2s 循环，左→右）+ 辉光 | `components/AboutClient.tsx` | 本次提交 | 波形颜色/速度/方向均可调；两端头像仍为占位图 |
 | 14:49 | 心电波形去掉监护仪深色背景/网格/边框，颜色绿色→粉色 #ec4899，滚动动画与辉光保留 | `components/AboutClient.tsx` | 本次提交 | — |
 | 14:52 | 首页个人名片改双栏对峙布局：左栏「我头像+名字/简介」、右栏「名字/简介+她头像」（无生命线），中间竖分隔线；统计/社交图标行保持通栏不变 | `components/ProfileCard.tsx`、`siteConfig.ts` | 本次提交 | 新增 partnerName(Zhea)/partnerBio 占位配置，她的头像仍为占位图；统计与社交图标仍为原作者数据待替换 |
+| 15:02 | 社交图标信息替换为用户本人：GitHub 链接 https://github.com/M00715，Google 图标指向 gmail（mailto:qq3155058225@gmail.com），邮箱 3155058225@qq.com、QQ 3155058225、微信 wxid_96ae0klc6sbs22（后三者点击复制）；gitee 已删除 | `siteConfig.ts`、`components/ProfileCard.tsx` | 两笔提交 | — |
