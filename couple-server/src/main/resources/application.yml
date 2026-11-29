@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # 数据库连接全部走环境变量，本地/云端零代码切换
+    # 云端部署示例：DB_HOST=你的云库地址 DB_NAME=couple_db DB_USER=xxx DB_PASSWORD=xxx
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:couple_db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    # 建表一律走 db/init.sql，Hibernate 只校验不自动建/改表（生产级原则）
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  servlet:
+    multipart:
+      # 分片上传时单片很小，这里的上限只是防误用的保险丝
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+couple:
+  jwt:
+    # 生产环境务必设置环境变量 JWT_SECRET（至少 32 字节随机串）
+    secret: ${JWT_SECRET:dev-only-secret-change-me-before-production!}
+    access-token-validity: 7d    # accessToken 有效期
+    refresh-token-validity: 30d  # refreshToken 有效期
+  cors:
+    # 允许的前端来源，多个用逗号分隔；云端部署时改为你的域名
+    origins: ${CORS_ORIGINS:http://localhost:3000}
+  storage:
+    # 上传文件落盘根目录（分桶：storage/ab/cd/<md5>）
+    dir: ${STORAGE_DIR:./storage}
+  upload:
+    session-ttl-hours: 24        # 分片会话超过此时间未活动即被定时任务清理
+    allowed-types: image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm

@@ -5,3 +5,9 @@
 __pycache__/
 *.py[cod]
 /tests/tmp*/
+
+# couple-server 后端
+couple-server/.m2-repo/
+couple-server/storage/
+couple-server/target/
+couple-server/*.log
