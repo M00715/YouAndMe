@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人名片重设计 · 三版方案</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#1a1b26;
+    --card:rgba(30,41,59,.52);
+    --card2:rgba(15,23,42,.55);
+    --border:rgba(255,255,255,.12);
+    --border-strong:rgba(255,255,255,.22);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --chip:rgba(255,255,255,.08);
+    --shadow:0 18px 48px rgba(0,0,0,.45);
+    --indigo:#818cf8;
+    --pink:#f472b6;
+  }
+  body.light{
+    --bg:#eef1f8;
+    --card:rgba(255,255,255,.62);
+    --card2:rgba(255,255,255,.72);
+    --border:rgba(255,255,255,.9);
+    --border-strong:rgba(148,163,184,.28);
+    --text:#0f172a;
+    --muted:#64748b;
+    --chip:rgba(255,255,255,.7);
+    --shadow:0 18px 48px rgba(51,65,85,.14);
+    --indigo:#6366f1;
+    --pink:#ec4899;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(ellipse 90% 60% at 15% 0%, rgba(99,102,241,.30) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 50% at 90% 20%, rgba(236,72,153,.22) 0%, transparent 55%),
+      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(56,189,248,.18) 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);min-height:100vh;padding:40px 20px 80px;transition:background .4s,color .4s;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{margin-bottom:34px}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .sub{font-size:13.5px;color:var(--muted);line-height:1.8;margin-top:8px;max-width:640px}
+  .toggle{
+    position:fixed;right:20px;top:20px;z-index:9;display:flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(18px);font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;
+    box-shadow:var(--shadow)
+  }
+  .toggle:hover{transform:translateY(-1px)}
+  section{margin-bottom:52px}
+  .opt-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--indigo);background:rgba(129,140,248,.14);padding:3px 9px;border-radius:6px}
+  h2{font-size:16.5px;font-weight:800}
+  .desc{font-size:13px;color:var(--muted);line-height:1.75;margin:6px 0 20px;max-width:680px}
+  .desc b{color:var(--text);font-weight:700}
+  .frames{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .phone{
+    width:358px;flex:0 0 auto;border-radius:30px;padding:14px;background:rgba(15,23,42,.35);
+    border:1px solid var(--border);position:relative;
+  }
+  body.light .phone{background:rgba(255,255,255,.35)}
+  .phone::after{content:"390px";position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:10.5px;color:var(--muted);font-weight:700}
+  .wide{flex:1 1 520px;min-width:0;position:relative;padding-bottom:20px}
+  .wide::after{content:"桌面端";position:absolute;left:0;bottom:0;font-size:10.5px;color:var(--muted);font-weight:700}
+
+  /* ===== 通用玻璃卡 ===== */
+  .card{
+    border-radius:26px;background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);
+    padding:22px;overflow:hidden;position:relative;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(140deg,rgba(255,255,255,.10),transparent 42%)
+  }
+  .avatar{
+    width:62px;height:62px;border-radius:50%;padding:2.5px;flex:0 0 auto;
+    background:conic-gradient(from 200deg,#6366f1,#a855f7,#ec4899,#6366f1);
+    box-shadow:0 8px 22px rgba(99,102,241,.32);position:relative;z-index:2
+  }
+  .avatar.her{background:conic-gradient(from 20deg,#f472b6,#fb7185,#f59e0b,#f472b6);box-shadow:0 8px 22px rgba(236,72,153,.32)}
+  .avatar .inner{
+    width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:800;letter-spacing:.02em;color:#fff;
+    background:linear-gradient(150deg,#4f46e5,#7c3aed 55%,#9333ea);
+  }
+  .avatar.her .inner{background:linear-gradient(150deg,#ec4899,#f43f5e 55%,#fb7185)}
+  .nm{font-size:12.5px;font-weight:800;letter-spacing:.06em}
+  .sub-name{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600}
+
+  /* ===== 方案 A：心电连心 ===== */
+  .a-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .a-side{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+  .ecg{flex:1 1 auto;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
+  .ecg svg{width:100%;height:30px;display:block}
+  .ecg .line{stroke:var(--pink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .ecg .flux{
+    stroke:url(#fluxGrad);stroke-width:2.4;fill:none;stroke-linecap:round;
+    stroke-dasharray:26 200;animation:flow 3.4s linear infinite
+  }
+  @keyframes flow{from{stroke-dashoffset:226}to{stroke-dashoffset:0}}
+  .ecg .mask-l,.ecg .mask-r{position:absolute;bottom:0;height:30px;width:18px;pointer-events:none}
+  .ecg .mask-l{left:0;background:linear-gradient(90deg,var(--card),transparent)}
+  .ecg .mask-r{right:0;background:linear-gradient(270deg,var(--card),transparent)}
+  .ecg-mid{text-align:center;white-space:nowrap;margin-bottom:2px}
+  .days{font-size:24px;font-weight:900;line-height:1;letter-spacing:-.02em;
+    background:linear-gradient(100deg,var(--indigo),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .days small{font-size:11px;font-weight:800;margin-left:2px;letter-spacing:0}
+  .date-line{font-size:9.5px;color:var(--muted);font-weight:700;margin-top:3px;letter-spacing:.02em}
+  .a-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);gap:10px}
+  .stats{display:flex;align-items:center;gap:14px}
+  .stat b{font-size:15px;font-weight:900}
+  .stat b.i{color:var(--indigo)} .stat b.p{color:var(--pink)}
+  .stat span{display:block;font-size:8.5px;font-weight:800;color:var(--muted);letter-spacing:.14em;margin-top:1px}
+  .socials{display:flex;gap:6px}
+  .ico{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:var(--chip);border:1px solid var(--border);color:var(--muted)}
+  .ico svg{width:13px;height:13px}
+
+  /* ===== 方案 B：交叠合照 ===== */
+  .b-center{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .pair{display:flex;align-items:center;justify-content:center;position:relative;padding:4px 0 2px}
+  .pair .avatar{margin:0 -9px;box-shadow:0 0 0 3px var(--card),0 8px 22px rgba(99,102,241,.32)}
+  .pair .avatar:first-child{margin-left:0}
+  .pair .avatar:last-child{margin-right:0}
+  .heart{
+    position:absolute;left:50%;top:88%;transform:translate(-50%,-50%);z-index:3;
+    width:22px;height:22px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(236,72,153,.5);
+    animation:beat 1.5s ease-in-out infinite
+  }
+  body.light .heart{background:#fff}
+  .heart svg{width:14px;height:14px;color:#ec4899;fill:currentColor}
+  @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}18%{transform:translate(-50%,-50%) scale(1.18)}36%{transform:translate(-50%,-50%) scale(1)}54%{transform:translate(-50%,-50%) scale(1.1)}}
+  .b-names{display:flex;gap:26px;margin-top:11px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+  .b-names .amp{color:var(--muted);font-weight:700}
+  .b-day{margin-top:14px}
+  .b-day .num{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.03em;
+    background:linear-gradient(100deg,var(--indigo) 10%,var(--pink) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .b-day .unit{font-size:12px;font-weight:800;margin-left:4px;color:var(--muted)}
+  .b-day .cap{font-size:10px;color:var(--muted);font-weight:700;margin-top:7px;letter-spacing:.06em}
+  .b-foot{display:flex;justify-content:center;gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+
+  /* ===== 方案 C：数字桥 ===== */
+  .c-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .c-side{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .c-mid{flex:1 1 auto;text-align:center;position:relative;padding:0 6px}
+  .c-mid::before,.c-mid::after{
+    content:"";position:absolute;top:34px;height:1px;width:calc(50% - 34px);
+    background:linear-gradient(90deg,transparent,var(--border-strong))
+  }
+  .c-mid::before{left:0}
+  .c-mid::after{right:0;background:linear-gradient(270deg,transparent,var(--border-strong))}
+  .c-label{font-size:9px;font-weight:800;letter-spacing:.22em;color:var(--muted)}
+  .c-num{font-size:44px;font-weight:900;line-height:1.05;letter-spacing:-.035em;margin-top:2px;
+    background:linear-gradient(120deg,var(--indigo),#a855f7,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% 100%;animation:shimmer 6s linear infinite}
+  @keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  .c-unit{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.16em;margin-top:2px}
+  .c-since{font-size:9.5px;color:var(--muted);font-weight:700;margin-top:8px}
+  .c-foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+  .note{font-size:11.5px;color:var(--muted);line-height:1.9;margin-top:16px;padding-left:12px;border-left:2px solid var(--border-strong);max-width:680px}
+  .note b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="toggle" id="themeBtn">🌙 深色（站点默认）</div>
+<div class="wrap">
+  <header>
+    <h1>个人名片重设计 · 三版</h1>
+    <p class="sub">目标：让两张头像产生「联系感」，并把「相识时间」放进名片里。三版都保留原有的文章/照片统计与社交图标，尺寸按站点现有栅格（手机 358 内容宽、桌面通栏）。下面的天数从 2026-03-23 实时算出来。</p>
+  </header>
+
+  <!-- ================= A ================= -->
+  <section>
+    <div class="opt-head"><span class="tag">方案 A</span><h2>心电连心</h2></div>
+    <p class="desc">两个头像分列左右，中间用一条<b>心电波形</b>相连，波形上有光点持续从左流向右，象征「心跳同频」。天数放在波形正上方，作为连接件的核心。这版直接复用了「关于」页已有的心电语言，全站视觉统一。</p>
+    <div class="frames">
+      <div class="phone">
+        <div class="card">
+          <div class="a-row">
+            <div class="a-side"><div class="avatar"><div class="inner">A</div></div><div style="text-align:center"><div class="nm">AMGY</div><div class="sub-name">我</div></div></div>
+            <div class="ecg">
+              <div class="ecg-mid"><div class="days"><span class="v">252</span><small>天</small></div><div class="date-line">相识于 2026.03.23</div></div>
+              <svg viewBox="0 0 220 34" preserveAspectRatio="none">
+                <defs><linearGradient id="fluxGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f472b6" stop-opacity="0"/><stop offset=".5" stop-color="#f9a8d4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></linearGradient></defs>
+                <path class="line" d="M0 17 H32 l5 -9 l5 18 l5 -22 l6 26 l5 -13 H90 l6 -7 l5 14 l5 -17 l5 20 l4 -10 H150 l6 -8 l5 16 l5 -20 l5 22 l5 -10 H220"/>
+                <path class="flux" d="M0 17 H32 l5 -9 l5 18 l5 -22 l6 26 l5 -13 H90 l6 -7 l5 14 l5 -17 l5 20 l4 -10 H150 l6 -8 l5 16 l5 -20 l5 22 l5 -10 H220"/>
+              </svg>
+              <div class="mask-l"></div><div class="mask-r"></div>
+            </div>
+            <div class="a-side"><div class="avatar her"><div class="inner">Z</div></div><div style="text-align:center"><div class="nm">Zhea</div><div class="sub-name">她</div></div></div>
+          </div>
+          <div class="a-foot">
+            <div class="stats">
+              <div class="stat"><b class="i">3</b><span>文章</span></div>
+              <div class="stat"><b class="p">5</b><span>照片</span></div>
+            </div>
+            <div class="socials">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div>
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+              <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wide">
+        <div class="card" style="padding:26px 30px">
+          <div class="a-row">
+            <div class="a-side" style="flex-direction:row;gap:12px"><div class="avatar" style="width:74px;height:74px"><div class="inner" style="font-size:22px">A</div></div><div><div class="nm" style="font-size:15px">AMGY</div><div class="sub-name" style="font-size:11px">在代码与分子动力学之间穿梭</div></div></div>
+            <div class="ecg" style="max-width:420px">
+              <div class="ecg-mid"><div class="days" style="font-size:30px"><span class="v">252</span><small>天</small></div><div class="date-line">相识于 2026.03.23 · 第 253 天</div></div>
+              <svg viewBox="0 0 420 34" preserveAspectRatio="none">
+                <path class="line" d="M0 17 H80 l5 -9 l5 18 l5 -22 l6 26 l5 -13 H200 l6 -7 l5 14 l5 -17 l5 20 l4 -10 H320 l6 -8 l5 16 l5 -20 l5 22 l5 -10 H420"/>
+                <path class="flux" d="M0 17 H80 l5 -9 l5 18 l5 -22 l6 26 l5 -13 H200 l6 -7 l5 14 l5 -17 l5 20 l4 -10 H320 l6 -8 l5 16 l5 -20 l5 22 l5 -10 H420"/>
+              </svg>
+              <div class="mask-l"></div><div class="mask-r"></div>
+            </div>
+            <div class="a-side" style="flex-direction:row-reverse;gap:12px"><div class="avatar her" style="width:74px;height:74px"><div class="inner" style="font-size:22px">Z</div></div><div style="text-align:right"><div class="nm" style="font-size:15px">Zhea</div><div class="sub-name" style="font-size:11px">她的简介等你来填</div></div></div>
+          </div>
+          <div class="a-foot">
+            <div class="stats"><div class="stat"><b class="i">3</b><span>文章</span></div><div class="stat"><b class="p">5</b><span>照片</span></div></div>
+            <div class="socials"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.19-1.79 4.13-1.15 1.15-2.93 2.4-6.05 2.4-4.83 0-8.6-3.89-8.6-8.72s3.77-8.72 8.6-8.72c2.6 0 4.51 1.03 5.91 2.35l2.31-2.31C18.75 1.44 16.13 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.27-1.17 8.37-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05h-11.04z"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">手机端两个头像贴边、波形只留中间一小段，天数压在波形上方——信息密度最高但不挤，这版我最推荐。</p>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section>
+    <div class="opt-head"><span class="tag">方案 B</span><h2>交叠合照</h2></div>
+    <p class="desc">两个头像<b>贴在一起并轻微交叠</b>，交叠处压一颗心跳，视觉上像一张两人的合照徽章。下面是巨大的天数与「相识于某日」。联系感最强、最亲密，但信息排版更偏「仪式感」，字号大、占高多。</p>
+    <div class="frames">
+      <div class="phone">
+        <div class="card">
+          <div class="b-center">
+            <div class="pair">
+              <div class="avatar" style="width:72px;height:72px"><div class="inner" style="font-size:21px">A</div></div>
+              <div class="heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2 4.3-9.5 9-9.5 9z"/></svg></div>
+              <div class="avatar her" style="width:72px;height:72px"><div class="inner" style="font-size:21px">Z</div></div>
+            </div>
+            <div class="b-names"><span>AMGY</span><span class="amp">·</span><span>Zhea</span></div>
+            <div class="b-day"><span class="num v">252</span><span class="unit">天</span><div class="cap">相识于 2026.03.23</div></div>
+            <div class="b-foot"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wide">
+        <div class="card" style="padding:30px">
+          <div class="b-center">
+            <div class="pair">
+              <div class="avatar" style="width:88px;height:88px"><div class="inner" style="font-size:25px">A</div></div>
+              <div class="heart" style="width:32px;height:32px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 21s-7.5-4.7-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2 4.3-9.5 9-9.5 9z"/></svg></div>
+              <div class="avatar her" style="width:88px;height:88px"><div class="inner" style="font-size:25px">Z</div></div>
+            </div>
+            <div class="b-names" style="font-size:14px;gap:34px;margin-top:14px"><span>AMGY</span><span class="amp">·</span><span>Zhea</span></div>
+            <div class="b-day" style="margin-top:18px"><span class="num v" style="font-size:52px">252</span><span class="unit" style="font-size:14px">天</span><div class="cap" style="font-size:11px">相识于 2026.03.23 · 第 253 天</div></div>
+            <div class="b-foot" style="gap:10px"><div class="ico" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div><div class="ico" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="ico" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div><div class="ico" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.19-1.79 4.13-1.15 1.15-2.93 2.4-6.05 2.4-4.83 0-8.6-3.89-8.6-8.72s3.77-8.72 8.6-8.72c2.6 0 4.51 1.03 5.91 2.35l2.31-2.31C18.75 1.44 16.13 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.27-1.17 8.37-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05h-11.04z"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">优点：一眼看出「这两个人是一体的」。缺点：占高比原版高约 40px，且文章数/照片数被挤到下面，得重新排。</p>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section>
+    <div class="opt-head"><span class="tag">方案 C</span><h2>数字桥</h2></div>
+    <p class="desc">把<b>天数本身当作连接件</b>：两个头像分列两端，中间是巨大的渐变数字，两侧各有细线延伸至头像。数字带缓慢流动的渐变光。信息层级最清楚——先看人，再看天数。</p>
+    <div class="frames">
+      <div class="phone">
+        <div class="card">
+          <div class="c-row">
+            <div class="c-side"><div class="avatar"><div class="inner">A</div></div><div class="nm">AMGY</div></div>
+            <div class="c-mid">
+              <div class="c-label">相识至今</div>
+              <div class="c-num v" style="font-size:40px">252</div>
+              <div class="c-unit">天</div>
+              <div class="c-since">2026.03.23</div>
+            </div>
+            <div class="c-side"><div class="avatar her"><div class="inner">Z</div></div><div class="nm">Zhea</div></div>
+          </div>
+          <div class="c-foot">
+            <div class="stats"><div class="stat"><b class="i">3</b><span>文章</span></div><div class="stat"><b class="p">5</b><span>照片</span></div></div>
+            <div class="socials"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wide">
+        <div class="card" style="padding:26px 30px">
+          <div class="c-row">
+            <div class="c-side" style="flex-direction:row;gap:12px"><div class="avatar" style="width:74px;height:74px"><div class="inner" style="font-size:22px">A</div></div><div><div class="nm" style="font-size:15px">AMGY</div><div class="sub-name">在代码与分子动力学之间穿梭</div></div></div>
+            <div class="c-mid" style="max-width:360px">
+              <div class="c-label">相 识 至 今</div>
+              <div class="c-num v" style="font-size:54px">252</div>
+              <div class="c-unit">天</div>
+              <div class="c-since">2026.03.23 · 第 253 天</div>
+            </div>
+            <div class="c-side" style="flex-direction:row-reverse;gap:12px"><div class="avatar her" style="width:74px;height:74px"><div class="inner" style="font-size:22px">Z</div></div><div style="text-align:right"><div class="nm" style="font-size:15px">Zhea</div><div class="sub-name">她的简介等你来填</div></div></div>
+          </div>
+          <div class="c-foot"><div class="stats"><div class="stat"><b class="i">3</b><span>文章</span></div><div class="stat"><b class="p">5</b><span>照片</span></div></div><div class="socials"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.84c.85 0 1.71.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 3.58-8 8 0 1.25.29 2.43.8 3.49-1.02 1.71-1.53 3.84-1.02 5.31.2.58.81.84 1.34.57.83-.42 1.63-1.03 2.3-1.72 1.33.54 2.86.85 4.58.85s3.24-.31 4.58-.85c.67.69 1.47 1.3 2.3 1.72.53.27 1.14.01 1.34-.57.51-1.47 0-3.6-1.02-5.31.51-1.06.8-2.24.8-3.49 0-4.42-3.58-8-8-8zm-2.5 8c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2zm5 0c-.83 0-1.5-.9-1.5-2s.67-2 1.5-2 1.5.9 1.5 2-.67 2-1.5 2z"/></svg></div></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">最「稳」的一版：手机上也不挤，天数最醒目。缺点是联系感靠数字建立，两个头像本身还是各站一边。</p>
+  </section>
+
+  <section>
+    <div class="opt-head"><span class="tag">建议</span><h2>我的选择</h2></div>
+    <p class="desc">选 <b>A</b>。理由：站点「关于」页已经有一条心电波形在两个头像之间滚动，A 版把它搬进名片，全站形成同一套语言；手机端 358px 宽度下三个人字形排布最省横向空间；且天数压在波形上方，天然就是「连接件的核心」，不需要额外加装饰。<br><br>若你更想要「合照」那种亲密感，B 版可作备选；C 版最安全但最平庸。</p>
+  </section>
+</div>
+
+<script>
+  // 相识日：先用 2026-03-23 占位，接入时读 siteConfig.metDate
+  const MET = new Date('2026-03-23T00:00:00');
+  const now = new Date();
+  const days = Math.floor((now - MET) / 86400000);
+  document.querySelectorAll('.v').forEach(el => el.textContent = days);
+
+  const btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    const light = document.body.classList.contains('light');
+    btn.textContent = light ? '☀️ 浅色（已切换）' : '🌙 深色（站点默认）';
+  });
+</script>
+</body>
+</html>
