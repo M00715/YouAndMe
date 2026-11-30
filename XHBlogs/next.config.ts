@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   outputFileTracingRoot: __dirname,
+  // 2026-11-30 关掉开发期左下角浮标：它会压住底部液态 Tab 的第一个按钮（仅 dev 生效，不影响构建产物）
+  devIndicators: false,
+  // 2026-11-30 局域网手机访问：放行本机局域网 IP 的开发资源（HMR/静态资源），
+  // 否则 Next.js dev 会拦截非 localhost 来源的请求导致手机白屏
+  allowedDevOrigins: ["10.25.62.198"],
 };
 
 export default nextConfig;

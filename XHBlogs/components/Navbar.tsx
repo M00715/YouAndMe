@@ -108,7 +108,10 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* 📱 手机端：可拖拽吸附的触发球 */}
+      {/* 📱 手机端导航已于 2026-11-30 停用，改由底部液态 Tab（components/MobileTabBar.tsx）承担。
+          恢复原「侧边触发球 + 旋转转盘」：把下面的 false 改回 true 即可（代码零删改）。
+          PC 端顶栏不受任何影响。 */}
+      {false && (
       <div className="md:hidden">
         <motion.button
           drag="y"
@@ -197,6 +200,7 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </div>
+      )}
     </>
   );
 }

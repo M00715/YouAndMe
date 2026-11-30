@@ -1,0 +1,188 @@
+"use client";
+
+/**
+ * 📱 手机端底部液态磨砂 Tab
+ * 交互：点击切换，选中背景胶囊以「拉长 → 流过中间 → 收缩 → 轻微回弹」的液体形态流向新位置
+ * 材质：透明磨砂玻璃（backdrop-filter）
+ * 定位：Portal 挂载 body + position:fixed，钉在视口底部，不受页面容器影响
+ */
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { Home, Archive, Images, Music, Heart } from 'lucide-react';
+
+const links = [
+  { name: '首页', href: '/', Icon: Home },
+  { name: '归档', href: '/timeline', Icon: Archive },
+  { name: '照片墙', href: '/photowall', Icon: Images },
+  { name: '音乐', href: '/music', Icon: Music },
+  { name: '关于', href: '/about', Icon: Heart },
+];
+
+export default function MobileTabBar() {
+  const pathname = usePathname();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  const barRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const animRef = useRef<Animation | null>(null);
+  const curIdxRef = useRef(0);
+
+  const activeIdx = () => {
+    const i = links.findIndex(l => pathname === l.href || pathname.startsWith(l.href + '/'));
+    return i >= 0 ? i : curIdxRef.current;
+  };
+
+  // 栏内相对坐标：Tab 左缘 / 中心（统一减去 bar 左缘，避免视口坐标与栏内坐标混用）
+  const measure = () => {
+    const bar = barRef.current;
+    if (!bar) return null;
+    const barLeft = bar.getBoundingClientRect().left;
+    const tabs = tabRefs.current.map(t => {
+      if (!t) return null;
+      const r = t.getBoundingClientRect();
+      return { left: r.left - barLeft, width: r.width, center: r.left + r.width / 2 - barLeft };
+    });
+    return { tabs, innerRight: bar.clientWidth - 2 };
+  };
+
+  /** 无动画对位（初始化 / resize / 路由兜底） */
+  const place = (idx: number) => {
+    const pill = pillRef.current, tab = tabRefs.current[idx];
+    if (!pill || !tab) return;
+    const m = measure();
+    const t0 = m?.tabs[idx];
+    if (!m || !t0) return;
+    pill.style.width = `${t0.width}px`;
+    pill.style.transform = `translateX(${t0.left}px) scaleX(1)`;
+    curIdxRef.current = idx;
+  };
+
+  /** 液态流动：拉长 → 流过中间 → 收缩 → 回弹（全部关键帧做边界钳制防裁切） */
+  const liquidMove = (toIdx: number) => {
+    const pill = pillRef.current;
+    const m = measure();
+    if (!pill || !m) return;
+    const from = curIdxRef.current;
+    const a = m.tabs[from], b = m.tabs[toIdx];
+    if (!a || !b) return;
+    const x0 = a.left, x1 = b.left;
+    const mid = (a.center + b.center) / 2;
+    const dir = Math.sign(b.center - a.center) || 1;
+    const dist = Math.abs(b.center - a.center);
+
+    const stretch = Math.min(1 + dist / 160, 1.7);   // 距离越远拉越长
+    const squash = Math.max(1 - dist / 500, 0.82);   // 过中点后收缩
+    const halfW = (pill.offsetWidth || 64) / 2;
+
+    // 钳制：滑块拉伸后不得越出导航栏左右缘（4px 容差）
+    const clamp = (tx: number, s: number) =>
+      Math.min(Math.max(tx, halfW * (s - 1) - 4), m.innerRight + 4 - halfW * (s + 1));
+
+    if (animRef.current) animRef.current.cancel();
+
+    animRef.current = pill.animate(
+      [
+        { transform: `translateX(${clamp(x0, 1)}px) scaleX(1)`, easing: 'cubic-bezier(.45,0,.55,1)' },
+        { transform: `translateX(${clamp(mid - halfW * dir * (stretch - 1), stretch)}px) scaleX(${stretch})`, offset: 0.42, easing: 'cubic-bezier(.3,0,.4,1)' },
+        { transform: `translateX(${clamp(x1, squash)}px) scaleX(${squash})`, offset: 0.75, easing: 'cubic-bezier(.34,1.3,.64,1)' },
+        { transform: `translateX(${clamp(x1, 1.08)}px) scaleX(1.08)`, offset: 0.9, easing: 'cubic-bezier(.3,0,.3,1)' },
+        { transform: `translateX(${x1}px) scaleX(1)` },
+      ],
+      { duration: 520, fill: 'forwards' }
+    );
+    animRef.current.onfinish = () => { animRef.current = null; };
+    curIdxRef.current = toIdx;
+  };
+
+  // 初始化对位 + resize 兜底
+  useEffect(() => {
+    place(activeIdx());
+    const onResize = () => place(activeIdx());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 路由变化（浏览器返回键等）时同步高亮位置
+  useEffect(() => {
+    const idx = activeIdx();
+    if (idx !== curIdxRef.current) {
+      if (animRef.current) animRef.current.cancel();
+      place(idx);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>, idx: number) => {
+    if (idx === curIdxRef.current) return;
+    liquidMove(idx);
+  };
+
+  return (
+    <>
+      {/* 手机端给 body 底部留出 Tab 高度，防内容被遮挡（PC 端不受影响） */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (max-width: 767px) {
+          body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        }
+      `}} />
+
+      {/* Portal 挂到 body：fixed 定位始终相对视口，钉在底部 */}
+      {ready ? createPortal(
+        <div
+          ref={barRef}
+          className="md:hidden fixed z-[80] left-3 right-3 rounded-[22px] flex items-stretch overflow-hidden"
+          style={{
+            bottom: 'calc(12px + env(safe-area-inset-bottom))',
+            height: 62,
+            background: 'rgba(255,255,255,.10)',
+            border: '1px solid rgba(255,255,255,.18)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            boxShadow: '0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15)',
+            padding: '0 9px',
+          }}
+        >
+          {/* 液态背景滑块 */}
+          <div
+            ref={pillRef}
+            className="absolute top-[7px] bottom-[7px] left-0 rounded-2xl pointer-events-none will-change-transform"
+            style={{
+              background: 'rgba(255,255,255,.16)',
+              border: '1px solid rgba(255,255,255,.28)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,.25), 0 2px 10px rgba(99,102,241,.35)',
+            }}
+          />
+
+          {links.map((link, idx) => {
+            const isActive = pathname === link.href || pathname.startsWith(link.href + '/');
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                ref={el => { tabRefs.current[idx] = el; }}
+                onClick={e => handleClick(e, idx)}
+                className={`flex-1 relative z-[1] flex flex-col items-center justify-center gap-[2px] transition-colors duration-300 ${
+                  isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <link.Icon
+                  size={19}
+                  strokeWidth={2}
+                  style={isActive ? { filter: 'drop-shadow(0 0 6px rgba(165,180,252,.8))' } : undefined}
+                />
+                <span className={`text-[10px] font-semibold ${isActive ? 'text-white' : ''}`}>{link.name}</span>
+              </Link>
+            );
+          })}
+        </div>,
+        document.body
+      ) : null}
+    </>
+  );
+}

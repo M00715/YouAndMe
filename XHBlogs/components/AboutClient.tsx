@@ -6,7 +6,7 @@ import { BookOpen, MessageSquare, Sparkles, Activity } from 'lucide-react';
 import Comments from './Comments';
 import { siteConfig } from '../siteConfig';
 import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 type ActivityRecord = {
   id: string;
@@ -25,14 +25,9 @@ export default function AboutClient({
   coverImage: string,
   activities: ActivityRecord[]
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab') || 'intro';
-
-  const handleTabChange = (tab: string) => {
-    router.push(`${pathname}?tab=${tab}`, { scroll: false });
-  };
+  // 2026-11-30 Tab 切换器移除后 handleTabChange 不再使用（保留逻辑：?tab=activity 仍可直接 URL 访问）
 
   const heatmapScrollRef = useRef<HTMLDivElement>(null);
 
@@ -188,20 +183,12 @@ export default function AboutClient({
             <p className="text-sm md:text-lg text-indigo-600 dark:text-indigo-400 font-bold tracking-widest uppercase transition-colors duration-700">Hello World, I'm {siteConfig.authorName}</p>
           </div>
 
+          {/* 2026-11-30 Tab 切换器（自我介绍/研究动态）已移除，代码保留可恢复：
           <div className="flex items-center w-full md:w-auto gap-1 bg-white/50 dark:bg-slate-900/50 p-1 md:p-1.5 rounded-xl md:rounded-2xl shadow-inner border border-white/40 dark:border-white/5">
-            <button
-              onClick={() => handleTabChange('intro')}
-              className={`flex-1 md:flex-none px-4 md:px-6 py-2 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-300 ${activeTab === 'intro' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-500 hover:text-indigo-500'}`}
-            >
-              自我介绍
-            </button>
-            <button
-              onClick={() => handleTabChange('activity')}
-              className={`flex-1 md:flex-none px-4 md:px-6 py-2 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-300 ${activeTab === 'activity' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-500 hover:text-indigo-500'}`}
-            >
-              研究动态
-            </button>
+            <button ... >自我介绍</button>
+            <button ... >研究动态</button>
           </div>
+          */}
         </div>
 
         <div className="w-full h-px bg-slate-300/50 dark:bg-slate-700 mb-6 md:mb-8"></div>

@@ -1,0 +1,135 @@
+"use client";
+
+/**
+ * 📱 手机端整页滑动容器（2026-11-30）
+ * 交互：手指左右拖拽时页面内容实时跟手移动（带方向判定与边缘橡皮筋），
+ *       松手时横向距离超过屏幕一半 → 页面滑出 + 路由切换 + 新页面从对侧滑入，
+ *       不足半屏 → 弹回原位。全程 transform 过渡动画。
+ * 配合：通过 CustomEvent('liquid-tab-move') 通知 MobileTabBar 播放液态胶囊动画。
+ * 注意：仅手机端生效（由 MobileTabBar 的存在场景决定，PC 无 touch 手势自然不触发）；
+ *       空闲时清除 transform，避免影响子元素内 fixed 定位与原生滚动行为。
+ */
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, type ReactNode } from 'react';
+
+const TAB_HREFS = ['/', '/timeline', '/photowall', '/music', '/about'];
+
+export default function PageSwipeContainer({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const ref = useRef<HTMLDivElement>(null);
+  const state = useRef({ startX: 0, startY: 0, dx: 0, dragging: false, axis: null as 'x' | 'y' | null });
+  const pendingDir = useRef(0); // 1=切下一个（新页从右滑入） -1=切上一个（从左滑入）
+
+  const curIdx = () => {
+    const i = TAB_HREFS.findIndex(h => pathname === h || pathname.startsWith(h + '/'));
+    return i;
+  };
+
+  // 路由变化后：新页面从对侧滑入
+  useEffect(() => {
+    if (pendingDir.current === 0 || !ref.current) return;
+    const dir = pendingDir.current;
+    pendingDir.current = 0;
+    const el = ref.current;
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${dir * window.innerWidth}px)`;
+    requestAnimationFrame(() => {
+      el.style.transition = 'transform 260ms cubic-bezier(.22,1,.36,1)';
+      el.style.transform = 'translateX(0)';
+    });
+    const cleanup = () => { el.style.transition = ''; el.style.transform = ''; };
+    el.addEventListener('transitionend', cleanup, { once: true });
+    setTimeout(cleanup, 400); // transitionend 兜底
+  }, [pathname]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const s = state.current;
+    const HALF_RATIO = 0.5; // 用户指定：超过屏幕一半才切换
+
+    const springBack = () => {
+      window.dispatchEvent(new CustomEvent('page-swipe-cancel', { detail: { from: curIdx() } }));
+      el.style.transition = 'transform 280ms cubic-bezier(.22,1,.36,1)';
+      el.style.transform = 'translateX(0)';
+      const cleanup = () => { el.style.transition = ''; el.style.transform = ''; };
+      el.addEventListener('transitionend', cleanup, { once: true });
+      setTimeout(cleanup, 400); // 兜底，避免 transitionend 丢失导致 fixed 定位异常
+    };
+
+    const onStart = (e: TouchEvent) => {
+      // 不拦截：落在底部 Tab 栏上的触摸、多指触摸
+      if (e.touches.length !== 1) { s.axis = null; return; }
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-liquid-tabbar]')) { s.axis = null; return; }
+      s.startX = e.touches[0].clientX;
+      s.startY = e.touches[0].clientY;
+      s.dx = 0; s.dragging = false; s.axis = null;
+    };
+
+    const onMove = (e: TouchEvent) => {
+      if (s.axis === 'y') return; // 已判定为纵向滚动，退出
+      const t = e.touches[0];
+      const dx = t.clientX - s.startX;
+      const dy = t.clientY - s.startY;
+      if (!s.axis) {
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+        s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (s.axis === 'y') return;
+      }
+      const ci = curIdx();
+      if (ci < 0) return; // 非 Tab 页面不响应
+      let d = dx;
+      // 边缘橡皮筋：已在第一个/最后一个 Tab 时继续往边界方向拖，阻尼 0.25
+      if ((ci <= 0 && d > 0) || (ci >= TAB_HREFS.length - 1 && d < 0)) d *= 0.25;
+      s.dx = d;
+      s.dragging = true;
+      el.style.transition = 'none';
+      el.style.transform = `translateX(${d}px)`; // 内容实时跟手
+      // 通知底部 Tab：滑块跟随手指插值（目标 Tab 越界时不派发）
+      const target = dx < 0 ? ci + 1 : ci - 1;
+      if (target >= 0 && target < TAB_HREFS.length) {
+        window.dispatchEvent(new CustomEvent('page-swipe-drag', { detail: { dx: d, from: ci, to: target } }));
+      }
+    };
+
+    const onEnd = () => {
+      if (!s.dragging) { s.axis = null; return; }
+      s.axis = null;
+      const dx = s.dx;
+      s.dragging = false;
+      const ci = curIdx();
+      if (Math.abs(dx) >= window.innerWidth * HALF_RATIO && ci >= 0) {
+        const next = dx < 0 ? ci + 1 : ci - 1;
+        if (next < 0 || next >= TAB_HREFS.length) { springBack(); return; }
+        pendingDir.current = dx < 0 ? 1 : -1;
+        // 当前页滑出屏幕
+        el.style.transition = 'transform 240ms cubic-bezier(.45,0,.55,1)';
+        el.style.transform = `translateX(${(dx < 0 ? -1 : 1) * window.innerWidth}px)`;
+        // 通知底部 Tab：液态滑块从当前插值位置流向目标 Tab
+        window.dispatchEvent(new CustomEvent('page-swipe-commit', { detail: { dir: dx < 0 ? -1 : 1, from: ci, to: next } }));
+        router.push(TAB_HREFS[next]);
+      } else {
+        springBack();
+      }
+    };
+
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onEnd);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, router]);
+
+  return (
+    <div ref={ref} className="relative z-10 flex-1 flex flex-col will-change-transform">
+      {children}
+    </div>
+  );
+}

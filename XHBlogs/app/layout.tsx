@@ -1,5 +1,5 @@
 import 'katex/dist/katex.min.css';
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeProvider";
@@ -17,6 +17,7 @@ import petSelection from '../data/petSelection.json';
 import DanmakuBackground from '../components/DanmakuBackground';
 
 import MobileBackButton from '../components/MobileBackButton';
+import MobileTabBar from '../components/MobileTabBar';
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -35,6 +36,14 @@ export const metadata: Metadata = {
     icon: siteConfig.faviconUrl,
     apple: siteConfig.faviconUrl,
   },
+};
+
+// 2026-11-30 手机端禁用缩放：捏合缩放/双击放大都会破坏整页滑动与液态 Tab 的体验
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -101,6 +110,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
               <div className="relative z-10 flex-1 flex flex-col">
                 {children}
+                {/* 手机端底部液态 Tab 占位：防止页面末尾内容被 Tab 遮住（Tab 高 62 + 上下留白 14） */}
+                <div aria-hidden className="h-24 shrink-0 md:hidden" />
               </div>
 
               <div className="hidden md:block">
@@ -114,6 +125,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div className="md:hidden block">
                 <MobileBackButton />
               </div>
+
+              {/* 手机端底部液态 Tab（createPortal 挂到 body，固定在视口底部；PC 端不渲染） */}
+              <MobileTabBar />
 
               {/* 隐藏手机端点击粒子 */}
               <div className="hidden md:block">
