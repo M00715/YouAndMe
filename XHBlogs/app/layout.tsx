@@ -18,6 +18,7 @@ import DanmakuBackground from '../components/DanmakuBackground';
 
 import MobileBackButton from '../components/MobileBackButton';
 import MobileTabBar from '../components/MobileTabBar';
+import MobileThemeHotspot from '../components/MobileThemeHotspot';
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -128,6 +129,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
               {/* 手机端底部液态 Tab（createPortal 挂到 body，固定在视口底部；PC 端不渲染） */}
               <MobileTabBar />
+
+              {/* 手机端首页左上/右上空白角长按切换深浅色（其余页面不渲染） */}
+              <MobileThemeHotspot />
 
               {/* 隐藏手机端点击粒子 */}
               <div className="hidden md:block">
