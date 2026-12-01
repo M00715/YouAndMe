@@ -11,3 +11,7 @@ couple-server/.m2-repo/
 couple-server/storage/
 couple-server/target/
 couple-server/*.log
+
+# 工作记忆与临时导出的网页：不入库（2026-12-01）
+.workbuddy/
+/*.html
