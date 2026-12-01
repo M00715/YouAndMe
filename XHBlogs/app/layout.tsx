@@ -19,6 +19,7 @@ import DanmakuBackground from '../components/DanmakuBackground';
 import MobileBackButton from '../components/MobileBackButton';
 import MobileTabBar from '../components/MobileTabBar';
 import MobileThemeHotspot from '../components/MobileThemeHotspot';
+import PageSwipeContainer from '../components/PageSwipeContainer';
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -110,9 +111,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </div>
 
               <div className="relative z-10 flex-1 flex flex-col">
-                {children}
-                {/* 手机端底部液态 Tab 占位：防止页面末尾内容被 Tab 遮住（Tab 高 62 + 上下留白 14） */}
-                <div aria-hidden className="h-24 shrink-0 md:hidden" />
+                {/* 手机端横向滑动切页（路线 B）：相邻页占位 + 松手跳路由；PC 端不绑定事件。
+                    要整体关闭：把 PageSwipeContainer.tsx 里的 ENABLED 改成 false */}
+                <PageSwipeContainer>
+                  {children}
+                  {/* 手机端底部液态 Tab 占位：防止页面末尾内容被 Tab 遮住（Tab 高 62 + 上下留白 14） */}
+                  <div aria-hidden className="h-24 shrink-0 md:hidden" />
+                </PageSwipeContainer>
               </div>
 
               <div className="hidden md:block">

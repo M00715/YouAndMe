@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>液态滑块 · 毛玻璃滑屏 H5</title>
+<style>
+  /* ============ 基础重置 ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    color: #fff;
+    background: #0e1020;
+  }
+
+  /* ============ 背景渐变（毛玻璃衬托） ============ */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(120% 90% at 10% 0%, #6a5cff 0%, transparent 55%),
+      radial-gradient(120% 90% at 100% 20%, #ff7ac6 0%, transparent 55%),
+      radial-gradient(120% 90% at 50% 100%, #38c6ff 0%, transparent 55%),
+      linear-gradient(160deg, #14162b 0%, #1d1b3a 100%);
+  }
+  /* 漂浮光斑，增强质感 */
+  .blob { position: fixed; border-radius: 50%; filter: blur(40px); opacity: .5; z-index: 0; }
+  .blob.b1 { width: 220px; height: 220px; background: #7c6bff; top: 10%; left: -60px; animation: float1 9s ease-in-out infinite; }
+  .blob.b2 { width: 180px; height: 180px; background: #ff8ac8; top: 40%; right: -50px; animation: float2 11s ease-in-out infinite; }
+  .blob.b3 { width: 200px; height: 200px; background: #38c6ff; bottom: 8%; left: 20%; animation: float3 10s ease-in-out infinite; }
+  @keyframes float1 { 50% { transform: translate(30px, 20px); } }
+  @keyframes float2 { 50% { transform: translate(-20px, -30px); } }
+  @keyframes float3 { 50% { transform: translate(10px, -25px); } }
+
+  /* ============ 滑屏轮播容器 ============ */
+  .stage {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .track {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    /* JS 控制 transform，做到无缝轮播 */
+    transition: transform .55s cubic-bezier(.22, .9, .28, 1);
+    will-change: transform;
+  }
+  .track.anim-free { transition: none; }
+
+  .page {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    padding: calc(env(safe-area-inset-top) + 40px) 28px 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .page .tag {
+    font-size: 13px; letter-spacing: 4px; opacity: .7; text-transform: uppercase;
+  }
+  .page h1 {
+    font-size: 34px; font-weight: 800; line-height: 1.25;
+    text-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  .page p {
+    font-size: 15px; line-height: 1.8; opacity: .85; max-width: 320px;
+  }
+  .page .num {
+    font-size: 72px; font-weight: 900; opacity: .12; line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  /* 每页配色微调 */
+  .page.p1 { background: linear-gradient(160deg, rgba(106,92,255,.25), transparent 60%); }
+  .page.p2 { background: linear-gradient(160deg, rgba(255,122,198,.22), transparent 60%); }
+  .page.p3 { background: linear-gradient(160deg, rgba(56,198,255,.22), transparent 60%); }
+  .page.p4 { background: linear-gradient(160deg, rgba(255,196,92,.22), transparent 60%); }
+
+  /* ============ 底部毛玻璃 Tab ============ */
+  .tabbar {
+    position: fixed;
+    left: 16px; right: 16px;
+    bottom: calc(env(safe-area-inset-bottom) + 18px);
+    z-index: 10;
+    height: 64px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, .12);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+  }
+
+  /* 液态滑块（跟随当前 tab 流动） */
+  .liquid {
+    position: absolute;
+    top: 8px; bottom: 8px;
+    left: 0;
+    width: 0;
+    border-radius: 26px;
+    background: linear-gradient(120deg, rgba(255,255,255,.32), rgba(255,255,255,.18));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.18);
+    /* 液体流动：JS 驱动 left/width，过渡用弹性缓动 */
+    transition: left .5s cubic-bezier(.34, 1.56, .64, 1), width .5s cubic-bezier(.34, 1.56, .64, 1);
+    will-change: left, width;
+  }
+  /* 滑块两侧的“水滴”鼓包，强化液态感 */
+  .liquid::before,
+  .liquid::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: inherit;
+    transform: translateY(-50%);
+    filter: blur(1px);
+  }
+  .liquid::before { left: -6px; }
+  .liquid::after  { right: -6px; }
+
+  .tab {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    z-index: 2;
+    user-select: none;
+  }
+  .tab .icon { font-size: 20px; line-height: 1; transition: transform .3s ease; }
+  .tab .label { font-size: 11px; opacity: .75; transition: opacity .3s; }
+  .tab.active .icon { transform: translateY(-1px) scale(1.1); }
+  .tab.active .label { opacity: 1; font-weight: 600; }
+
+  /* 指示点 */
+  .dots {
+    position: fixed;
+    right: 22px;
+    bottom: calc(env(safe-area-inset-bottom) + 96px);
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); transition: all .3s; }
+  .dot.active { height: 16px; background: #fff; border-radius: 6px; }
+
+  .hint {
+    position: fixed; left: 0; right: 0;
+    bottom: calc(env(safe-area-inset-bottom) + 92px);
+    text-align: center; font-size: 12px; opacity: .55; z-index: 9;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<div class="stage">
+  <div class="track" id="track">
+    <!-- 首尾克隆节点由 JS 插入，实现无缝循环 -->
+    <section class="page p1">
+      <div class="num">01</div>
+      <div class="tag">Home</div>
+      <h1>毛玻璃滑屏<br>液态滑块导航</h1>
+      <p>左右滑动屏幕，页面像轮播图一样无缝衔接；底部滑块会像液体一样流向当前导航项。</p>
+    </section>
+    <section class="page p2">
+      <div class="num">02</div>
+      <div class="tag">Discover</div>
+      <h1>跟随手势<br>实时联动</h1>
+      <p>拖动过程中页面与滑块同步位移，松手后按距离阈值吸附到相邻页，弹性过渡自然顺滑。</p>
+    </section>
+    <section class="page p3">
+      <div class="num">03</div>
+      <div class="tag">Messages</div>
+      <h1>毛玻璃质感<br>悬浮分层</h1>
+      <p>底部导航使用 backdrop-filter 模糊与半透明白色叠加，配合边缘高光，呈现通透的磨砂玻璃效果。</p>
+    </section>
+    <section class="page p4">
+      <div class="num">04</div>
+      <div class="tag">Profile</div>
+      <h1>无缝循环<br>首尾相接</h1>
+      <p>通过首尾克隆节点，滑到最后一页再继续滑动会平滑回到第一页，不会出现空白或回跳。</p>
+    </section>
+  </div>
+</div>
+
+<div class="dots" id="dots"></div>
+<div class="hint">← 左右滑动切换 →</div>
+
+<nav class="tabbar" id="tabbar">
+  <div class="liquid" id="liquid"></div>
+  <div class="tab active" data-index="0"><span class="icon">🏠</span><span class="label">首页</span></div>
+  <div class="tab" data-index="1"><span class="icon">🔍</span><span class="label">发现</span></div>
+  <div class="tab" data-index="2"><span class="icon">💬</span><span class="label">消息</span></div>
+  <div class="tab" data-index="3"><span class="icon">👤</span><span class="label">我的</span></div>
+</nav>
+
+<script>
+(function () {
+  const track   = document.getElementById('track');
+  const pages   = Array.from(track.children);
+  const tabs    = Array.from(document.querySelectorAll('.tab'));
+  const liquid  = document.getElementById('liquid');
+  const dotsBox = document.getElementById('dots');
+  const N       = pages.length;
+
+  /* ---------- 1. 首尾克隆，实现无缝循环 ---------- */
+  const firstClone = pages[0].cloneNode(true);
+  const lastClone  = pages[N - 1].cloneNode(true);
+  track.appendChild(firstClone);   // 末尾克隆第一页
+  track.insertBefore(lastClone, pages[0]); // 开头克隆最后一页
+
+  const allPages = Array.from(track.children); // 含克隆
+  // 真实索引 0..N-1，轨道初始偏移 1（跳过开头克隆）
+  let current = 0; // 当前真实页
+  let offset  = 1; // 轨道当前位置（含克隆）
+
+  /* ---------- 2. 指示点 ---------- */
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    dotsBox.appendChild(d);
+  }
+  const dots = Array.from(dotsBox.children);
+
+  const pageW = () => track.parentElement.clientWidth;
+
+  function applyTransform(animated) {
+    track.classList.toggle('anim-free', !animated);
+    track.style.transform = `translateX(${-offset * pageW()}px)`;
+  }
+  applyTransform(false);
+
+  /* ---------- 3. 状态同步：页面 / 滑块 / 指示点 ---------- */
+  function syncUI(realIndex) {
+    tabs.forEach((t, i) => t.classList.toggle('active', i === realIndex));
+    dots.forEach((d, i) => d.classList.toggle('active', i === realIndex));
+    moveLiquid(tabs[realIndex]);
+  }
+
+  function moveLiquid(tabEl) {
+    const barRect = liquid.parentElement.getBoundingClientRect();
+    const r = tabEl.getBoundingClientRect();
+    liquid.style.left = (r.left - barRect.left) + 'px';
+    liquid.style.width = r.width + 'px';
+  }
+
+  /* ---------- 4. 触摸 / 鼠标手势 ---------- */
+  let startX = 0, startY = 0, deltaX = 0, dragging = false;
+  let lockAxis = null; // 'x' | 'y'
+
+  function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+
+  function onStart(e) {
+    dragging = true;
+    lockAxis = null;
+    startX = getX(e);
+    startY = e.touches ? e.touches[0].clientY : 0;
+    track.classList.add('anim-free');
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    const x = getX(e);
+    deltaX = x - startX;
+    const dy = e.touches ? (e.touches[0].clientY - startY) : 0;
+
+    if (!lockAxis) {
+      if (Math.abs(deltaX) > Math.abs(dy) && Math.abs(deltaX) > 8) lockAxis = 'x';
+      else if (Math.abs(dy) > Math.abs(deltaX) && Math.abs(dy) > 8) lockAxis = 'y';
+    }
+    if (lockAxis !== 'x') return;
+
+    // 拖动实时跟随，边界给一点阻尼
+    const base = -offset * pageW();
+    track.style.transform = `translateX(${base + deltaX}px)`;
+  }
+
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+
+    if (lockAxis === 'x') {
+      const threshold = pageW() * 0.18;
+      if (deltaX < -threshold)      offset += 1; // 右滑 → 下一页
+      else if (deltaX > threshold)  offset -= 1; // 左滑 → 上一页
+      goToOffset(offset, true);
+    } else {
+      applyTransform(true);
+    }
+    deltaX = 0;
+    lockAxis = null;
+  }
+
+  function goToOffset(targetOffset, animated) {
+    offset = targetOffset;
+    applyTransform(animated);
+
+    // 克隆回绕：松手过渡结束后校正位置（无动画）
+    track.ontransitionend = () => {
+      let real = offset - 1;
+      if (offset === 0)        { offset = N; }       // 滑到开头克隆页 → 跳到最后一页
+      else if (offset === N + 1) { offset = 1; }     // 滑到末尾克隆页 → 跳到第一页
+      real = ((offset - 1) % N + N) % N;
+      current = real;
+      applyTransform(false);
+      syncUI(current);
+    };
+
+    const real = ((targetOffset - 1) % N + N) % N;
+    syncUI(real);
+  }
+
+  /* ---------- 5. 事件绑定 ---------- */
+  track.addEventListener('touchstart', onStart, { passive: true });
+  track.addEventListener('touchmove', onMove, { passive: true });
+  track.addEventListener('touchend', onEnd);
+  track.addEventListener('touchcancel', onEnd);
+
+  track.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+
+  /* ---------- 6. 点击 Tab 切换 ---------- */
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => {
+      if (i === current) return;
+      current = i;
+      offset = i + 1;
+      applyTransform(true);
+      syncUI(current);
+    });
+  });
+
+  /* ---------- 7. 窗口尺寸变化 ---------- */
+  window.addEventListener('resize', () => applyTransform(false));
+  window.addEventListener('orientationchange', () => setTimeout(() => applyTransform(false), 200));
+
+  /* 初始定位滑块 */
+  requestAnimationFrame(() => moveLiquid(tabs[0]));
+})();
+</script>
+</body>
+</html>

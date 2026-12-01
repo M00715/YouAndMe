@@ -197,6 +197,7 @@ export default function PhotoWallClient() {
 
       {selectedImage && (
         <div
+          data-no-swipe
           className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-4 sm:p-10 cursor-zoom-out animate-fade-in"
           onClick={() => setSelectedImage(null)}
         >
