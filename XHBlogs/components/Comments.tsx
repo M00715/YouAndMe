@@ -12,7 +12,15 @@ export default function Comments() {
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
+  // 2026-12-01：gitalkConfig 还是空的（clientID/repo/owner 都没填），
+  // 直接渲染会去请求 https://api.github.com/repos///issues 并刷满 CORS 报错。
+  // 配置填全后自动恢复，无需改这里。
+  const hasGitalkConfig = Boolean(
+    siteConfig.gitalkConfig?.clientID && siteConfig.gitalkConfig?.repo && siteConfig.gitalkConfig?.owner
+  );
+
   useEffect(() => {
+    if (!hasGitalkConfig) return;
     if (!containerRef.current) return;
 
     // 清空之前的评论区（防止 Next.js 路由切换时重复渲染）
@@ -43,6 +51,8 @@ export default function Comments() {
     }
 
   }, [pathname]);
+
+  if (!hasGitalkConfig) return null;
 
   return (
     <div className="w-full mt-16 relative">

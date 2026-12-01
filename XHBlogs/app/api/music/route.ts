@@ -6,6 +6,16 @@ const NET_EASE_HEADERS = {
   Referer: 'https://music.163.com/',
 }
 
+// 2026-12-01：旧的 /api/song/detail/?id=xx&ids=[xx] 已被网易废弃（返回空响应）
+// 改用 /api/v3/song/detail（POST，body: c=[{"id":"xxx"}]），字段也变成 ar / al
+type DetailSong = {
+  name?: string
+  ar?: { name?: string }[]
+  artists?: { name?: string }[]
+  al?: { picUrl?: string }
+  album?: { picUrl?: string }
+}
+
 type SongResult = {
   id: string
   name?: string
@@ -30,18 +40,27 @@ export async function GET(request: NextRequest) {
     songIds.map(async (songId): Promise<SongResult> => {
       try {
         const [detailRes, lrcRes] = await Promise.all([
-          fetch(
-            `https://music.163.com/api/song/detail/?id=${songId}&ids=[${songId}]`,
-            { headers: NET_EASE_HEADERS, signal: AbortSignal.timeout(6000) },
-          ),
+          fetch('https://music.163.com/api/v3/song/detail', {
+            method: 'POST',
+            headers: {
+              ...NET_EASE_HEADERS,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `c=${encodeURIComponent(`[{"id":"${songId}"}]`)}`,
+            signal: AbortSignal.timeout(6000),
+            cache: 'no-store',
+          }),
           fetch(
             `https://music.163.com/api/song/lyric?id=${songId}&lv=-1&kv=-1&tv=-1`,
             { headers: NET_EASE_HEADERS, signal: AbortSignal.timeout(6000) },
           ).catch(() => null),
         ])
 
+        if (!detailRes.ok) {
+          return { id: songId, error: `detail_http_${detailRes.status}` }
+        }
         const detail = await detailRes.json()
-        const song = detail.songs?.[0]
+        const song: DetailSong | undefined = detail.songs?.[0]
 
         if (!song) {
           return { id: songId, error: 'not_found' }
@@ -57,15 +76,17 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        const artistName = song.artists?.[0]?.name || '未知歌手'
+        // v3 用 ar / al，旧接口用 artists / album，两种都兼容
+        const artistName = song.ar?.[0]?.name || song.artists?.[0]?.name || '未知歌手'
+        const picUrl = song.al?.picUrl || song.album?.picUrl || ''
 
         return {
           id: songId,
           name: song.name,
           artist: artistName,
           author: artistName,
-          cover: song.album?.picUrl || '',
-          pic: song.album?.picUrl || '',
+          cover: picUrl,
+          pic: picUrl,
           url: `https://music.163.com/song/media/outer/url?id=${songId}.mp3`,
           lrc: lrcText,
         }
