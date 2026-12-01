@@ -15,3 +15,6 @@ couple-server/*.log
 # 工作记忆与临时导出的网页：不入库（2026-12-01）
 .workbuddy/
 /*.html
+
+# IDE 配置（本机环境相关，不入库）
+.idea/
